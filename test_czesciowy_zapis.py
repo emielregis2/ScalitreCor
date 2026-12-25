@@ -5,7 +5,7 @@ import hashlib, importlib, io, json, sys, tempfile, unittest, urllib.request
 from pathlib import Path
 PROG = Path(sys.argv.pop(1) if len(sys.argv) > 1 else Path(__file__).resolve().parent).resolve(); sys.path.insert(0, str(PROG))
 import korekta_llm as K
-from korekta import autonom as A
+from korekta import autonom as A, szybka as S
 sha = lambda b: hashlib.sha256(b).hexdigest()
 EN = ["She closed the gate.", "He leaned against the wall.", "The night was quiet.", "She rubbed her eyes.", "He left the door open.", "The dog slept."]
 PL = ["Zamknęła bramę.", "Oprzeł się o ścianę.", "Noc była cicha.", "Tarła oczy.", "Zostawił drzwi otwarty.", "Pies spał."]
@@ -56,11 +56,11 @@ class Zapis(unittest.TestCase):
     def test_zerwane_polaczenie_nadal_blokuje(s):
         Model.zle = {PL[4]: ConnectionResetError("x")}; kod, r, _ = s.biegnij(); s.assertEqual((kod, r["documents"][0]["status"]), (2, "ERROR")); s.assertIsNone(s.core()); s.assertEqual(s.csvy(), [])
     def test_zmiana_w_nieudanej_linii_blokuje(s):
-        org = A.koryguj
+        org = S.koryguj
         def zly(*a, **k): t, dz, z, p = org(*a, **k); return t, dz, [{"id": "2", "powod": "x"}], p
-        A.koryguj = zly
+        S.koryguj = zly
         try: _, r, _ = s.biegnij()
-        finally: A.koryguj = org
+        finally: S.koryguj = org
         s.assertEqual((r["documents"][0]["status"], r["documents"][0]["reason"]), ("ERROR", "Failed task modified its line")); s.assertIsNone(s.core())
     def test_kod_nie_przepuszcza_tekstu(s): s.assertEqual(K.failure_code("sekretny cytat z dokumentu"), "OTHER_FORMAT_ERROR")
 

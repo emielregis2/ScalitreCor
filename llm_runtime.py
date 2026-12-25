@@ -31,7 +31,7 @@ def runtime_ready(interpreter):
 def probe(model,interpreter,root,get_models=local_models,check_runtime=runtime_ready):
     if not model:return False,"Wpisz identyfikator modelu LM Studio."
     root=Path(root)
-    if not all((root/f).is_file() for f in ("korekta_llm.py","korekta/autonom.py","korekta/bramka.py")):
+    if not all((root/f).is_file() for f in ("korekta_llm.py","korekta/autonom.py","korekta/bramka.py","korekta/szybka.py","korekta/deterministyczna.py")):
         return False,"Korekta niedostępna: brak modułu korekty."
     try: models=get_models()
     except Exception:return False,"LLM niedostępny: uruchom lokalny serwer LM Studio (port 1234)."

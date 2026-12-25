@@ -1,6 +1,6 @@
 ﻿# ScalitreCor
 
-**2026.12.25.8d-pre** – wersja przedprodukcyjna (Windows, Python 3.12).
+**2026.12.25.8f-pre** – wersja przedprodukcyjna (Windows, Python 3.12).
 
 Lokalne narzędzie do przygotowania i postedycji tłumaczeń EN–PL z DeepL.
 
@@ -36,3 +36,10 @@ Windows Tk: expanded uniform image tiles, preserving the original rounded corner
 ## 8d-pre: consistent dialogs
 
 Information, warnings, errors and confirmations use the ScalitreCor theme (light/dark), modal focus, safe negative default and scrollable messages. Native file/folder choosers remain unchanged.
+
+## 8e-pre: fast-only LLM mode
+
+Only confirmed repairable findings. At most four independent fragments per request, individual read-only context, evidence prefilter before the two blind judging passes. Confirmed copied EN fragments and repeat loops with verifiable positions can enter this queue. Missing paragraphs without reliable insertion coordinates remain in reports. Grouped prompts and new evidence routing require real-material validation. Frozen autonom.py 2.4 is unchanged. Earlier CORE files are not overwritten.
+
+## 8f-pre: Python first
+Confirmed deterministic edits (class A automatic dictionary rules, exact loops, uniquely located quote repairs, simple numeric and spelling errors) precede new in-memory diagnostics. Only confirmed residual tasks go to LLM. Without LM Studio the unified correction runs Python; documents with residual tasks await LLM, without publishing an incomplete CORE. Existing CORE is never overwritten. Read-only plan: python korekta_llm.py FOLDER --plan.

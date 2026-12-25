@@ -1,10 +1,10 @@
-﻿
+
 """Journal-restore regression. Synthetic input, no real network or model."""
 import io,json,tempfile,hashlib
 from pathlib import Path
 from unittest.mock import patch
 import korekta_llm as K
-from korekta import autonom as A
+from korekta import autonom as A, szybka as S
 def test():
     with tempfile.TemporaryDirectory() as t:
         f=Path(t);(f/"org").mkdir()
@@ -24,7 +24,7 @@ def test():
                 raise OSError("fake disconnect")
             assert "cached" in c.path.read_text(encoding="utf-8")
             return {x["id"]:("To poprawka." if x["aktywny"] else x["pl"]) for x in items},[],[],{}
-        with patch("urllib.request.build_opener",return_value=Opener()),patch.object(A,"Klient",Client),patch.object(A,"koryguj",engine):
+        with patch("urllib.request.build_opener",return_value=Opener()),patch.object(A,"Klient",Client),patch.object(S,"koryguj",engine):
             assert K.run(f,"fake")==2
             assert not (f/"core"/"A pl_core.txt").exists()
             assert len(list(f.glob("_Scalitre_llm_dziennik_*.jsonl")))==1

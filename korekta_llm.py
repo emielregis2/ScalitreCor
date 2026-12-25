@@ -1,6 +1,8 @@
 """ScalitreCor pre-release: targeted correction using the local diagnostic report."""
 import argparse, csv, datetime, difflib, hashlib, json, os, re, sys, tempfile
 from pathlib import Path
+from collections import Counter
+from korekta.deterministyczna import Dictionary, deterministic
 DEFAULT_MODEL="gemma-4-26b-a4b-heretic"
 SIGNATURE="ScalitreCor.DIAGNOSTYKA"
 REPORT="raport_diagnostyczny.json"
@@ -30,24 +32,59 @@ def read_document(folder, d):
 def text_lines(raw):
     return raw.decode("utf-8-sig").split("\n")
 
+def confirmed_findings(job, findings):
+    """Only confirmed repairable findings; no speculative omission insertion."""
+    out=[]
+    for ident in job.get("wyniki",[]):
+        w=findings.get(ident,{})
+        if w.get("status")!="POTWIERDZONY":continue
+        action=w.get("dzialanie")
+        if action=="POPRAWKA_LLM" or (action=="UZUPELNIENIE_LLM" and w.get("detektor")=="nieprzetlumaczone" and w.get("typ")=="fragment_skopiowany_z_EN") or (action=="PONOWNE_TLUMACZENIE_AKAPITU" and w.get("detektor")=="petle" and w.get("typ")=="petla_frazy"):
+            out.append(w)
+    return out
+
 def targets(d, en, pl):
     jobs={}; skipped=0
     findings={x["id"]:x for x in d["wyniki"]}
     for j in d["zadania_llm"]:
         actions=j.get("dzialania",[])
-        if "POPRAWKA_LLM" not in actions:
-            skipped+=1;continue
-        if any(a!="POPRAWKA_LLM" for a in actions):skipped+=1
+        related=confirmed_findings(j,findings)
+        if not related:continue
         ln=j["linia_pl"]; ens=j["linie_en"]
         if not isinstance(ln,int) or not 1<=ln<=len(pl) or not ens or any(not isinstance(n,int) or not 1<=n<=len(en) for n in ens):
             skipped+=1;continue
         if not pl[ln-1].strip() or len(pl[ln-1].split())>500:skipped+=1;continue
         source="\n".join(en[n-1].rstrip("\r") for n in ens)
         if not source.strip() or len(source.split())>700:skipped+=1;continue
-        related=[findings[x] for x in j["wyniki"] if x in findings and findings[x].get("dzialanie")=="POPRAWKA_LLM"]
-        hints=[x["detektor"]+"."+x["typ"] for x in related]
-        priority=0 if any(x.get("status")=="POTWIERDZONY" for x in related) else 1 if any(x.get("sila")=="wysoka" for x in related) else 2
-        jobs[ln]={"id":str(ln),"en":source,"pl":pl[ln-1].rstrip("\r"),"aktywny":True,"sygnal":hints,"en_lines":ens,"priority":priority}
+        line=pl[ln-1].rstrip("\r")
+        ordinary=[w for w in related if w.get("dzialanie")=="POPRAWKA_LLM"]
+        proofs=[];spans=[];verified=list(ordinary)
+        for w in related:
+            action=w.get("dzialanie")
+            if action=="POPRAWKA_LLM":continue
+            pos=w.get("pl") or {}
+            lo,hi=pos.get("od"),pos.get("do")
+            if pos.get("linia")!=ln or type(lo) is not int or type(hi) is not int or not 0<=lo<hi<=len(line):
+                skipped+=1;continue
+            fragment=line[lo:hi]
+            # Confirm the reference is still visible in the hash-verified input.
+            if action=="UZUPELNIENIE_LLM":
+                norm=lambda v:re.findall(r"[^\W_]+",v.casefold())
+                fw,ew=norm(fragment),norm(source)
+                if len(fw)<4 or not any(ew[i:i+len(fw)]==fw for i in range(len(ew)-len(fw)+1)):
+                    skipped+=1;continue
+                op="PRZETLUMACZ_FRAGMENT";ref=fragment
+            else:
+                if not w.get("dowody",{}).get("powtorzen",0)>=4:
+                    skipped+=1;continue
+                op="USUN_POWTORZENIE";ref=source
+            proofs.append({"typ":w["typ"],"pl":[fragment],"en":[ref],"oczekiwane":{"operacja":op}})
+            spans.append((lo,hi));verified.append(w)
+        if not verified:continue
+        hints=[w["detektor"]+"."+w["typ"] for w in verified]
+        jobs[ln]={"id":str(ln),"en":source,"pl":line,"aktywny":True,"sygnal":hints,"en_lines":ens,"priority":0}
+        if proofs:jobs[ln]["dowody"]=proofs[:4]
+        if not ordinary:jobs[ln]["strict_spans"]=spans
     return jobs,skipped
 
 def report_scope(report):
@@ -61,8 +98,9 @@ def report_scope(report):
     requested=0
     for d in passed:
         unique={}
+        findings={x["id"]:x for x in d.get("wyniki",[])}
         for j in d.get("zadania_llm",[]):
-            if type(j.get("linia_pl")) is int and "POPRAWKA_LLM" in j.get("dzialania",[]):unique[j["linia_pl"]]=j.get("slow_pl",0)
+            if type(j.get("linia_pl")) is int and confirmed_findings(j,findings):unique[j["linia_pl"]]=j.get("slow_pl",0)
         requested+=sum(unique.values())
     eligible_words=sum(d.get("podsumowanie",{}).get("slow_pl",0) for d in passed)
     if type(requested) is not int or requested<0:raise ValueError("Invalid eligible totals")
@@ -80,7 +118,22 @@ def failure_code(reason):
 def doc_name(d):
     return d.get("pliki",{}).get("pl",{}).get("sciezka") or d.get("nazwa","?")
 
-def run(folder,model,limit=5.0,watki=2,engine=None,audit=False):
+def prepare(d,es,ps,dictionary):
+    updated,edits,_=deterministic(d,es,ps,dictionary)
+    if edits:
+        # Re-run the same diagnostic framework only for changed documents.
+        from diagnostyka import diagnostyka as diag
+        fresh=diag.diagnozuj("\n".join(es),"\n".join(updated),d.get("nazwa",""))
+        previous=d.get("detektory",{})
+        if any(v.get("stan")=="OK" and fresh["detektory"].get(k,{}).get("stan")!="OK" for k,v in previous.items()):
+            raise ValueError("Re-diagnosis unavailable")
+        if fresh["dopasowanie"]["wymaga_uwagi"]:raise ValueError("Re-diagnosis alignment requires review")
+        jobs,skipped=targets(fresh,es,updated)
+    else:
+        jobs,skipped=targets(d,es,updated)
+    return updated,edits,jobs,skipped
+
+def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False,plan_only=False):
     folder=Path(folder).resolve(strict=True)
     rp=folder/REPORT
     if not rp.is_file() or not plain(rp):raise ValueError("Missing diagnostic report; run DIAGNOSTYKA first.")
@@ -96,7 +149,7 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False):
     output_report=folder/f"raport_korekty_llm_{stamp}.json"
     portion=0.0;actual=0;eligible_words=0;requested_actual=0;overall="PRE_RELEASE";deferred_by_doc={};short_exceptions=0
     journal_path=None;connection_lost=False
-    suggestions=[];audit_rows=[]
+    suggestions=[];audit_rows=[];py_counts=Counter()
     proposal_path=folder/f"propozycje_korekty_llm_{stamp}.json"
     audit_path=folder/f"ocena_korekty_llm_{stamp}.csv"
     def save_private():
@@ -124,7 +177,10 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False):
                  "context_words_en":sum(x.get("context_words_en",0) for x in results),
                  "estimated_scope_pct":round(estimate["pct"],4),"estimated_corpus_pct":round(estimate["corpus_pct"],4),
                  "resume_journal":journal_path.name if journal_path and journal_path.exists() else None,
-                 "tryb":"TYLKO_DOWOD_2.4","propozycje_odlozone":len(suggestions),
+                 "tryb":"PYTHON_NAJPIERW_2.4",
+                 "python_plan":dict(py_counts),
+                 "python_changes":sum(x.get("python_changes",0) for x in results if x.get("output")),
+                 "python_only":python_only,"propozycje_odlozone":len(suggestions),
                  "plik_propozycji":proposal_path.name if proposal_path.exists() else None,
                  "failed_tasks":sum(x.get("failed_tasks",0) for x in results),
                  "plik_oceny_lokalnej":audit_path.name if audit_path.exists() else None,
@@ -136,6 +192,7 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False):
     for name in report.get("brakujace_pary",[]):
         results.append({"file":name,"status":"SKIPPED","reason":"NO_ORIGINAL","tasks":0,"changes":0})
     verified=[]
+    dictionary=Dictionary()
     seen=set()
     for d in docs:
         row={"file":doc_name(d),"status":"SKIPPED","tasks":0,"changes":0}
@@ -147,11 +204,14 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False):
             if key in seen:raise ValueError("Duplicate diagnostic pair")
             seen.add(key)
             output=core/(pl.stem+"_core.txt")
-            if output.exists() or output.is_symlink():
+            if not plan_only and (output.exists() or output.is_symlink()):
                 row.update(status="EXISTS",reason="CORE_ALREADY_EXISTS");results.append(row);continue
             es,ps=text_lines(a),text_lines(b)
-            jobs,skipped=targets(d,es,ps)
-            verified.append((d,en,pl,a,b,es,ps,jobs,skipped))
+            ps,pyedits,jobs,skipped=prepare(d,es,ps,dictionary)
+            if not jobs and not pyedits:
+                row.update(status="NO_CONFIRMED_TASKS",reason="NO_SAFE_CONFIRMED_TARGETS")
+                results.append(row);continue
+            verified.append((d,en,pl,a,b,es,ps,jobs,skipped,pyedits))
         except (OSError,ValueError,TypeError,KeyError) as exc:
             row["reason"]="INVALID_OR_STALE_PAIR";row["error"]=str(exc);results.append(row)
     # Prioritize confirmed -> high -> medium. Enforce both budgets without
@@ -175,39 +235,52 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False):
         original_jobs=x[7];keep={n:j for n,j in original_jobs.items() if n in chosen[i]}
         deferred=len(original_jobs)-len(keep)
         if deferred:deferred_by_doc[x[2].name]=deferred
-        if original_jobs and not keep:
+        if original_jobs and not keep and not x[9]:
             results.append({"file":x[2].name,"status":"SKIPPED","reason":"SCOPE_LIMIT","tasks":0,"deferred_tasks":deferred,"changes":0})
             continue
-        selected.append(x[:7]+(keep,x[8]+deferred))
+        selected.append(x[:7]+(keep,x[8]+deferred,x[9]))
     verified=selected
     portion=100*actual/max(1,eligible_words)
+    py_counts=Counter(e["type"] for x in verified for e in x[9])
+    print("PYTHON PLAN: "+json.dumps({"edits":sum(py_counts.values()),"types":dict(py_counts),"llm_lines":sum(len(x[7]) for x in verified)},ensure_ascii=True),flush=True)
     print(f"LLM PLAN: {len(verified)} qualified documents, {actual}/{eligible_words} eligible words ({portion:.2f}%), {100*actual/max(1,words):.2f}% of diagnosed corpus, {sum(deferred_by_doc.values())} deferred tasks, {sum(x['status']=='SKIPPED' for x in results)} blocked",flush=True)
+    if plan_only:return 0
     if not verified:
         overall="NO_NEW_DOCUMENTS";save_report()
         print(f"LLM COMPLETE: no new documents. Report: {output_report.name}",flush=True)
         return 2 if any(x["status"]=="SKIPPED" for x in results) else 0
     real_engine=engine is None
-    if real_engine:
+    if real_engine and not python_only and any(x[7] for x in verified):
         import urllib.request
-        from korekta import autonom
+        from korekta import autonom, szybka
         if any(x[7] for x in verified):
             opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),autonom.Bez())
-            with opener.open('http://127.0.0.1:1234/v1/models',timeout=5) as response:
-                models={x['id'] for x in json.load(response).get('data',[])}
-            if model not in models:raise ValueError('Selected model not available in local LM Studio')
-        if any(x[7] for x in verified):
-            engine_hash=hashlib.sha256(Path(autonom.__file__).read_bytes()).hexdigest()
+            try:
+                with opener.open('http://127.0.0.1:1234/v1/models',timeout=5) as response:
+                    models={x['id'] for x in json.load(response).get('data',[])}
+                python_only=model not in models
+            except (OSError,ValueError):python_only=True
+            if python_only:print("PYTHON ONLY: local model unavailable; documents with residual tasks will not publish CORE.",flush=True)
+        if not python_only and any(x[7] for x in verified):
+            engine_hash=hashlib.sha256(Path(autonom.__file__).read_bytes()+Path(szybka.__file__).read_bytes()+Path(__file__).with_name("korekta").joinpath("deterministyczna.py").read_bytes()).hexdigest()
             journal_key=hashlib.sha256((report_hash+"|"+model+"|"+engine_hash).encode()).hexdigest()[:24]
             journal_path=folder/f"_Scalitre_llm_dziennik_{journal_key}.jsonl"
             if not plain(journal_path) or (journal_path.exists() and not journal_path.is_file()):raise ValueError("Invalid local LLM journal")
         client=autonom.Klient("http://127.0.0.1:1234",dziennik=journal_path)
         def engine(items,document_words):
-            return autonom.koryguj(client,items,model,[model],watki=watki,postep=True,slowa_dokumentu=document_words,tylko_dowod=True)
+            return szybka.koryguj(client,items,model,[model],watki=watki,postep=f"Dokument {i}/{len(verified)}",slowa_dokumentu=document_words,tylko_dowod=True)
     core.mkdir(exist_ok=True)
     save_report()
-    for i,(d,en,pl,a,b,es,ps,jobs,skipped) in enumerate(verified,1):
+    for i,(d,en,pl,a,b,es,ps,jobs,skipped,pyedits) in enumerate(verified,1):
         output=core/(pl.stem+"_core.txt")
         row={"file":pl.name,"tasks":len(jobs),"unhandled_tasks":skipped,"deferred_tasks":deferred_by_doc.get(pl.name,0),"changes":0,"changed_words":0}
+        row["python_changes"]=len(pyedits)
+        row["python_types"]=dict(Counter(e["type"] for e in pyedits))
+        row["python_lines"]=sorted({e["line"] for e in pyedits})
+        row["changes"]=len(row["python_lines"])
+        if python_only and (jobs or skipped):
+            row.update(status="WAITING_LLM",reason="RESIDUAL_TASKS_NOT_PUBLISHED",changes=0)
+            results.append(row);save_report();continue
         if output.exists() or output.is_symlink():
             row["status"]="EXISTS";results.append(row);save_report();continue
         try:
@@ -261,6 +334,13 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False):
                 row["propozycje_odlozone"]=len(pending)
                 row["decisions"]=[{"line":w.get("id"),"type":w.get("typ"),"status":w.get("stan")} for w in decisions]
             if en.read_bytes()!=a or pl.read_bytes()!=b:raise ValueError("Input changed during processing")
+            original=text_lines(b)
+            pairs=[(u,v) for u,v in zip(original,ps) if u!=v]
+            row["changes"]=len(pairs)
+            row["changed_words"]=sum(max(i2-i1,j2-j1) for u,v in pairs for tag,i1,i2,j1,j2 in difflib.SequenceMatcher(None,u.split(),v.split(),autojunk=False).get_opcodes() if tag!="equal")
+            if audit and pyedits:
+                python_audit=list({"plik":pl.name,"linia":e["line"],"en":"","pl_przed":original[e["line"]-1],"pl_po":ps[e["line"]-1],"fragment_przed":e["old"],"fragment_po":e["new"],"dowod":e["type"],"ocena":""} for e in pyedits)
+            else:python_audit=[]
             if jobs and pending:
                 suggestions.extend(pending)
                 save_private()
@@ -277,9 +357,11 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False):
                 try:f.write(out);f.flush();os.fsync(f.fileno())
                 except BaseException:
                     f.close();output.unlink(missing_ok=True);raise
-            if jobs and accepted:
-                audit_rows.extend(accepted);save_private()
-            row["status"]="REVIEW" if row["unhandled_tasks"] or row.get("propozycje_odlozone",0) else "CORE_PRE_RELEASE"
+            if python_audit or (jobs and accepted):
+                audit_rows.extend(python_audit)
+                if jobs:audit_rows.extend(accepted)
+                save_private()
+            row["status"]="REVIEW" if row["unhandled_tasks"] or row.get("propozycje_odlozone",0) else ("CORE_PYTHON" if not jobs else "CORE_PRE_RELEASE")
             row["output"]=output.name
         except Exception as exc:
             connection_lost=connection_lost or isinstance(exc,OSError)
@@ -288,7 +370,7 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False):
         results.append(row);save_report()
         print(f"LLM {i}/{len(verified)}: {row['status']}; {row['changes']} changes, {row['unhandled_tasks']} unhandled",flush=True)
     unmatched=sum(x["status"]=="SKIPPED" for x in results)
-    incomplete=unmatched or any(x["status"] in ("ERROR","REVIEW","RETRY") for x in results)
+    incomplete=unmatched or any(x["status"] in ("ERROR","REVIEW","RETRY","WAITING_LLM") for x in results)
     overall="PRE_RELEASE_PARTIAL" if incomplete else "PRE_RELEASE_COMPLETE"
     # Keep the cache only if the run was interrupted before reaching this point.
     # A completed run can include invalid cached responses, so retry afresh.
@@ -300,8 +382,9 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False):
 def main():
     a=argparse.ArgumentParser();a.add_argument("folder");a.add_argument("--model",default=DEFAULT_MODEL);a.add_argument("--limit",type=float,default=5);a.add_argument("--threads",type=int,choices=(1,2,4),default=2)
     a.add_argument("--audit",action="store_true",help="Local CSV of accepted changes; use only in a local test folder.")
+    a.add_argument("--python-only",action="store_true");a.add_argument("--plan",action="store_true",help="Read-only plan, includes existing CORE documents")
     x=a.parse_args()
-    try:return run(x.folder,x.model,x.limit,x.threads,audit=x.audit)
+    try:return run(x.folder,x.model,x.limit,x.threads,audit=x.audit,python_only=x.python_only,plan_only=x.plan)
     except (OSError,ValueError,RuntimeError,KeyError) as e:
         print("UWAGA: "+str(e),flush=True);return 2
 

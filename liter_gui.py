@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent
 SCAL = ROOT / "litert" / "scripts"
 ROZDZIEL = ROOT / "litert-rozdziel" / "scripts"
 DICT = ROOT / "litert-rozdziel" / "poprawki_deepl.txt"
-VERSION = "2026.12.25.8d-pre"
+VERSION = "2026.12.25.8f-pre"
 WORKFLOW = ROZDZIEL / "przebieg_gui.py"
 DIAGNOSTYKA = ROOT / "diagnostyka" / "diagnostyka_lokalna.py"
 KOREKTA = ROOT / "korekta_llm.py"
@@ -293,7 +293,7 @@ class App:
         llm_row.pack(fill="x", pady=(5,2))
         self.llm_model=tk.StringVar(value="gemma-4-26b-a4b-heretic")
         self.llm_limit=tk.StringVar(value="5")
-        self.llm_btn=ttk.Button(llm_row,text="KOREKTA LLM  →  core",style="Primary.TButton",command=self.correct_llm,state="disabled")
+        self.llm_btn=ttk.Button(llm_row,text="KOREKTA PYTHON + LLM  →  core",style="Primary.TButton",command=self.correct_llm,state="disabled")
         self.llm_btn.pack(side="left",fill="x",expand=True)
         ttk.Label(llm_row,text="LM Studio:").pack(side="left",padx=(8,4))
         ttk.Entry(llm_row,textvariable=self.llm_model,width=25).pack(side="left")
@@ -564,7 +564,7 @@ class App:
         self.update_llm_button()
 
     def update_llm_button(self):
-        ready=self.llm_available and self.llm_checked_model==self.llm_model.get().strip() and not self.busy
+        ready=not self.busy
         if self.llm_btn.instate(["disabled"]) == bool(ready):
             self.llm_btn.configure(state="normal" if ready else "disabled")
 
@@ -581,9 +581,7 @@ class App:
 
     def correct_llm(self,confirmed=False,folder=None):
         if self.busy:return
-        if not self.llm_available or self.llm_checked_model!=self.llm_model.get().strip():
-            self.dialogs.showinfo("Korekta LLM",self.llm_status.get())
-            return
+        python_only=not self.llm_available or self.llm_checked_model!=self.llm_model.get().strip()
         try:
             folder=folder if folder is not None else self.selected_folder()
             report=folder/"raport_diagnostyczny.json"
@@ -599,9 +597,11 @@ class App:
             j=json.loads(report.read_text(encoding="utf-8"))
             scope=report_scope(j)
             pct=scope["pct"]
-            note=f"Model: {model}\nSzacowany zakres: {pct:.2f}% słów zakwalifikowanych dokumentów; {scope['corpus_pct']:.2f}% całego korpusu\nWstrzymane lub brakujące pary: {scope['held_docs']}\nLimit: {limit:g}% (kolejka priorytetowa, sprawdzana na aktualnych plikach).\n\nTylko problemy wskazane w raporcie. EN oraz PL nie zostaną zmienione. Wyniki w core, bez nadpisywania. Wersja przedpremierowa.\n\nUruchomić?"
-            if not confirmed and not self.dialogs.askyesno("Korekta LLM",note):return
-            self.run(KOREKTA,["--model",model,"--limit",str(limit)],False,"Korekta LLM",folder_override=folder)
+            note=f"Model: {model}\nSzacowany zakres: {pct:.2f}% słów zakwalifikowanych dokumentów; {scope['corpus_pct']:.2f}% całego korpusu\nWstrzymane lub brakujące pary: {scope['held_docs']}\nLimit: {limit:g}% (kolejka priorytetowa, sprawdzana na aktualnych plikach).\n\nTylko potwierdzone problemy z raportu, maksymalnie 4 fragmenty w zapytaniu. Podejrzenia pozostają w raporcie. EN oraz PL nie zostaną zmienione. Wyniki w core, bez nadpisywania. Wersja przedpremierowa.\n\nUruchomić?"
+            note=("Najpierw bezpieczne poprawki Python i ponowna diagnostyka. Tylko pozostałe potwierdzone problemy trafiają do LLM.\n\n"+note)
+            if python_only:note="LLM niedostępny. Python wykona diagnostykę i korektę; pliki z pozostałymi zadaniami poczekają na LLM.\n\n"+note
+            if not confirmed and not self.dialogs.askyesno("Korekta",note):return
+            self.run(KOREKTA,["--model",model,"--limit",str(limit)]+(["--python-only"] if python_only else []),False,"Korekta Python + LLM",folder_override=folder)
         except (OSError,ValueError,KeyError) as exc:
             self.dialogs.showerror("Korekta LLM",str(exc))
 
@@ -808,6 +808,7 @@ class App:
                     if model==self.llm_model.get().strip():
                         self.llm_available=available
                         self.llm_checked_model=model
+                        if not available:summary += " Python nadal dostępny."
                         if self.llm_status.get()!=summary:
                             self.llm_status.set(summary)
                         self.update_llm_button()
@@ -837,7 +838,7 @@ class App:
                         folder,model,limit=self.pending_llm
                         self.pending_llm=None
                         if rc in (0,2) and stats.get("script")==str(DIAGNOSTYKA) and stats.get("folder")==str(folder) and (folder/"raport_diagnostyczny.json").is_file():
-                            if model==self.llm_model.get().strip() and limit==float(self.llm_limit.get()) and self.llm_available:
+                            if model==self.llm_model.get().strip() and limit==float(self.llm_limit.get()):
                                 self.root.after_idle(lambda f=folder:self.correct_llm(confirmed=True,folder=f))
                             else:self.add("\nKorekta LLM nieuruchomiona: zmieniono model, limit lub dostępność.\n")
         except queue.Empty:
