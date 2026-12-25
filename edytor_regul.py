@@ -1,11 +1,14 @@
 """Edytor lokalnych reguł – nie przetwarza plików korpusu."""
 import tkinter as tk
-from tkinter import ttk,messagebox,filedialog
+from tkinter import ttk,filedialog
+from themed_dialogs import Dialogs
 import baza_regul as B
 import copy
 class Editor:
-    def __init__(self,parent,palette,on_change):
+    def __init__(self,parent,palette,on_change,dialogs=None):
         self.p=palette;self.on_change=on_change;self.win=tk.Toplevel(parent)
+        self.dialogs=dialogs or Dialogs(parent,lambda:self.p)
+        self.dialogs.decorate_window(self.win)
         self.win.title("Baza błędów DeepL");self.win.transient(parent);self.win.geometry("1000x740");self.win.minsize(760,680)
         self.win.configure(bg=palette["bg"]);self.win.grab_set()
         self.q=tk.StringVar();self.filter=tk.StringVar(value="Wszystkie");self.count=tk.StringVar();self.selected=None
@@ -43,16 +46,16 @@ class Editor:
             msg=f"Nowe regu\u0142y: {len(rows)}\nIdentyczne (pomini\u0119te): {duplicates}\nKonflikty (pomini\u0119te): {len(conflicts)}"
             if conflicts:msg+="\nPrzyk\u0142ady konflikt\u00f3w: "+", ".join(conflicts[:5])
             if not rows:
-                messagebox.showinfo("Import s\u0142ownika",msg+"\nNie zmieniono bazy.",parent=self.win);return
+                self.dialogs.showinfo("Import s\u0142ownika",msg+"\nNie zmieniono bazy.",parent=self.win);return
             msg+="\n\nNowe regu\u0142y zostan\u0105 dodane jako kontekstowe (do weryfikacji). Istniej\u0105ce regu\u0142y pozostan\u0105 bez zmian.\n\nZaimportowa\u0107?"
-            if not messagebox.askyesno("Import s\u0142ownika",msg,parent=self.win):return
+            if not self.dialogs.askyesno("Import s\u0142ownika",msg,parent=self.win):return
             B.commit_import(B.DB,self.rev,rows);self.reload();self.on_change()
-            messagebox.showinfo("Import zako\u0144czony",f"Dodano {len(rows)} regu\u0142.",parent=self.win)
+            self.dialogs.showinfo("Import zako\u0144czony",f"Dodano {len(rows)} regu\u0142.",parent=self.win)
         except Exception as e:
-            messagebox.showerror("Nie zaimportowano s\u0142ownika",str(e),parent=self.win)
+            self.dialogs.showerror("Nie zaimportowano s\u0142ownika",str(e),parent=self.win)
     def reload(self):
         try:self.data,self.rev=B.load();self.populate()
-        except Exception as e:messagebox.showerror("Baza błędów",str(e),parent=self.win)
+        except Exception as e:self.dialogs.showerror("Baza błędów",str(e),parent=self.win)
     def populate(self):
         if not hasattr(self,"data"):return
         selected=self.tree.selection();self.tree.delete(*self.tree.get_children())
@@ -78,14 +81,14 @@ class Editor:
     def save(self,r):
         try:
             ws=B.warnings(self.data["reguly"],r)
-            if ws and not messagebox.askyesno("Możliwy konflikt","\n".join(ws[:8])+"\nZapisz mimo to?",parent=self.win):return False
-            if r["tryb"]=="auto" and r["klasa"]!="A" and not messagebox.askyesno("Reguła kontekstowa","Ta klasa wymaga kontekstu. Automatyczna zamiana może uszkodzić poprawny tekst. Zapisać w tym trybie?",parent=self.win):return False
+            if ws and not self.dialogs.askyesno("Możliwy konflikt","\n".join(ws[:8])+"\nZapisz mimo to?",parent=self.win):return False
+            if r["tryb"]=="auto" and r["klasa"]!="A" and not self.dialogs.askyesno("Reguła kontekstowa","Ta klasa wymaga kontekstu. Automatyczna zamiana może uszkodzić poprawny tekst. Zapisać w tym trybie?",parent=self.win):return False
             B.commit(B.DB,self.rev,r);self.reload();self.on_change()
             if self.tree.exists(r["id"]):self.tree.selection_set(r["id"]);self.tree.see(r["id"])
             return True
-        except Exception as e:messagebox.showerror("Nie zapisano reguły",str(e),parent=self.win);return False
+        except Exception as e:self.dialogs.showerror("Nie zapisano reguły",str(e),parent=self.win);return False
     def edit(self,old):
-        r=copy.deepcopy(old) if old else B.new_rule();w=tk.Toplevel(self.win);w.title("Edytuj regułę" if old else "Dodaj regułę");w.transient(self.win);w.grab_set()
+        r=copy.deepcopy(old) if old else B.new_rule();w=tk.Toplevel(self.win);w.title("Edytuj regułę" if old else "Dodaj regułę");w.transient(self.win);w.grab_set();self.dialogs.decorate_window(w)
         f=ttk.Frame(w,padding=18);f.pack(fill="both",expand=True);v={}
         for i,(k,label) in enumerate((("zle","Forma błędna"),("dobrze","Forma poprawna"),("klasa","Klasa"),("tryb","Tryb"),("uwaga","Uzasadnienie / kontekst"))):
             ttk.Label(f,text=label).grid(row=i,column=0,sticky="w",pady=6,padx=(0,12))
@@ -108,7 +111,7 @@ class Editor:
     def test(self):
         r=self.current()
         if not r:return
-        w=tk.Toplevel(self.win);w.title("Test reguły – bez zapisu");w.transient(self.win)
+        w=tk.Toplevel(self.win);w.title("Test reguły – bez zapisu");w.transient(self.win);self.dialogs.decorate_window(w)
         f=ttk.Frame(w,padding=16);f.pack(fill="both",expand=True)
         ttk.Label(f,text=f'{r["zle"]} → {r["dobrze"]}',font=("Segoe UI",13,"bold")).pack(anchor="w")
         t=tk.Text(f,height=5,width=65,bg=self.p["field"],fg=self.p["text"],insertbackground=self.p["text"],wrap="word");t.pack(fill="both",expand=True,pady=8)
@@ -120,7 +123,7 @@ class Editor:
             v.set(f"{n} trafień. Podgląd hipotetyczny – {'reguła kontekstowa nie zmienia automatycznie tekstu' if r['tryb']=='context' else 'bez zapisu plików'}.")
         ttk.Button(f,text="Sprawdź",style="Primary.TButton",command=run).pack(anchor="e");run()
     def history(self):
-        w=tk.Toplevel(self.win);w.title("Historia zmian bazy");w.transient(self.win);w.geometry("720x450")
+        w=tk.Toplevel(self.win);w.title("Historia zmian bazy");w.transient(self.win);w.geometry("720x450");self.dialogs.decorate_window(w)
         from tkinter.scrolledtext import ScrolledText
         v=ScrolledText(w,bg=self.p["field"],fg=self.p["text"],wrap="word");v.pack(fill="both",expand=True,padx=12,pady=12)
         for h in reversed(self.data["historia"]):

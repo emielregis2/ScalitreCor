@@ -10,7 +10,8 @@ import subprocess
 import sys
 import threading
 import tkinter as tk
-from tkinter import ttk, filedialog, messagebox
+from tkinter import ttk, filedialog
+from themed_dialogs import Dialogs
 from tkinter.scrolledtext import ScrolledText
 from rounded_theme import use_rounded_theme
 import zipfile
@@ -19,7 +20,7 @@ ROOT = Path(__file__).resolve().parent
 SCAL = ROOT / "litert" / "scripts"
 ROZDZIEL = ROOT / "litert-rozdziel" / "scripts"
 DICT = ROOT / "litert-rozdziel" / "poprawki_deepl.txt"
-VERSION = "2026.12.25.8c-pre"
+VERSION = "2026.12.25.8d-pre"
 WORKFLOW = ROZDZIEL / "przebieg_gui.py"
 DIAGNOSTYKA = ROOT / "diagnostyka" / "diagnostyka_lokalna.py"
 KOREKTA = ROOT / "korekta_llm.py"
@@ -210,6 +211,7 @@ class App:
         except tk.TclError:
             pass
         self.dark = windows_dark_mode()
+        self.dialogs = Dialogs(root,lambda:PALETTES[self.dark],lambda:self.dark,windows_frame,set_windows_titlebar,windows_begin_move if os.name=="nt" else None,ICON)
         self.events = queue.Queue()
         self.busy = False
         self.llm_available=False
@@ -460,6 +462,7 @@ class App:
             self.rules_editor.win.configure(bg=p["bg"])
             self.rules_editor.detail()
         set_windows_titlebar(root, dark)
+        self.dialogs.refresh()
 
     def check_theme(self):
         dark = windows_dark_mode()
@@ -479,13 +482,13 @@ class App:
 
     def edit_dict(self):
         if self.busy:
-            messagebox.showinfo("ScalitreCor", "Poczekaj na zakończenie operacji.")
+            self.dialogs.showinfo("ScalitreCor", "Poczekaj na zakończenie operacji.")
             return
         from edytor_regul import Editor
         if hasattr(self,"rules_editor") and self.rules_editor.win.winfo_exists():
             self.rules_editor.win.lift()
             return
-        self.rules_editor=Editor(self.root,PALETTES[self.dark],self.refresh_dict)
+        self.rules_editor=Editor(self.root,PALETTES[self.dark],self.refresh_dict,self.dialogs)
 
     def choose(self):
         value = filedialog.askdirectory(initialdir=self.folder.get() if Path(self.folder.get()).is_dir() else str(Path.home()))
@@ -499,7 +502,7 @@ class App:
                 raise ValueError("Ścieżka nie istnieje.")
             open_path(path)
         except (OSError, ValueError) as exc:
-            messagebox.showerror("ScalitreCor", str(exc))
+            self.dialogs.showerror("ScalitreCor", str(exc))
 
     def selected_folder(self):
         raw = self.folder.get().strip().strip('"')
@@ -515,7 +518,7 @@ class App:
             folder=self.selected_folder()
             self.safe_open(folder)
         except (OSError,ValueError) as exc:
-            messagebox.showerror("ScalitreCor",str(exc))
+            self.dialogs.showerror("ScalitreCor",str(exc))
 
     def save_log(self):
         try:
@@ -524,7 +527,7 @@ class App:
             path.write_text(self.log.get("1.0", "end-1c"), encoding="utf-8")
             self.add(f"\nZapisano log: {path}\n")
         except (OSError,ValueError) as exc:
-            messagebox.showerror("ScalitreCor",str(exc))
+            self.dialogs.showerror("ScalitreCor",str(exc))
 
     def add(self, text):
         self.log.configure(state="normal")
@@ -538,7 +541,7 @@ class App:
             if not 1000 <= n <= 900000:
                 raise ValueError
         except ValueError:
-            messagebox.showerror("ScalitreCor", "Wprowadź limit od 1000 do 900000 bajtów.")
+            self.dialogs.showerror("ScalitreCor", "Wprowadź limit od 1000 do 900000 bajtów.")
             return
         args = ["--limit", str(n)]
         if self.org.get():
@@ -547,7 +550,7 @@ class App:
 
     def split(self):
         if not DICT.is_file():
-            messagebox.showerror("ScalitreCor", "Brak oryginalnego słownika korekt. Operacja wstrzymana.")
+            self.dialogs.showerror("ScalitreCor", "Brak oryginalnego słownika korekt. Operacja wstrzymana.")
             return
         self.run(WORKFLOW, ["--rozdziel", *self.split_options()], True, "Rozdzielanie")
 
@@ -579,7 +582,7 @@ class App:
     def correct_llm(self,confirmed=False,folder=None):
         if self.busy:return
         if not self.llm_available or self.llm_checked_model!=self.llm_model.get().strip():
-            messagebox.showinfo("Korekta LLM",self.llm_status.get())
+            self.dialogs.showinfo("Korekta LLM",self.llm_status.get())
             return
         try:
             folder=folder if folder is not None else self.selected_folder()
@@ -588,7 +591,7 @@ class App:
             limit=float(self.llm_limit.get())
             if not report.is_file():
                 if confirmed:raise ValueError("Diagnostyka nie utworzyła raportu.")
-                if messagebox.askyesno("Korekta LLM","Brak raportu. Program wykona najpierw diagnostykę, a następnie korektę wskazanych fragmentów w granicach limitu. Utworzy pliki core. Wersja eksperymentalna - tylko testy, jakość korekty niezatwierdzona. Kontynuować?"):
+                if self.dialogs.askyesno("Korekta LLM","Brak raportu. Program wykona najpierw diagnostykę, a następnie korektę wskazanych fragmentów w granicach limitu. Utworzy pliki core. Wersja eksperymentalna - tylko testy, jakość korekty niezatwierdzona. Kontynuować?"):
                     self.pending_llm=(folder,model,limit)
                     self.run(DIAGNOSTYKA,[],False,"Diagnostyka przed korektą",folder_override=folder)
                     if not self.busy:self.pending_llm=None
@@ -597,16 +600,16 @@ class App:
             scope=report_scope(j)
             pct=scope["pct"]
             note=f"Model: {model}\nSzacowany zakres: {pct:.2f}% słów zakwalifikowanych dokumentów; {scope['corpus_pct']:.2f}% całego korpusu\nWstrzymane lub brakujące pary: {scope['held_docs']}\nLimit: {limit:g}% (kolejka priorytetowa, sprawdzana na aktualnych plikach).\n\nTylko problemy wskazane w raporcie. EN oraz PL nie zostaną zmienione. Wyniki w core, bez nadpisywania. Wersja przedpremierowa.\n\nUruchomić?"
-            if not confirmed and not messagebox.askyesno("Korekta LLM",note):return
+            if not confirmed and not self.dialogs.askyesno("Korekta LLM",note):return
             self.run(KOREKTA,["--model",model,"--limit",str(limit)],False,"Korekta LLM",folder_override=folder)
         except (OSError,ValueError,KeyError) as exc:
-            messagebox.showerror("Korekta LLM",str(exc))
+            self.dialogs.showerror("Korekta LLM",str(exc))
 
     def open_diagnosis(self):
         try:
             self.safe_open(self.selected_folder() / "raport_diagnostyczny.json")
         except (OSError, ValueError) as exc:
-            messagebox.showerror("ScalitreCor", str(exc))
+            self.dialogs.showerror("ScalitreCor", str(exc))
 
     def split_options(self):
         args = ["--tolerancja", self.tolerance.get().replace(",",".")]
@@ -625,7 +628,7 @@ class App:
     def open_repair(self):
         pack = self.repair_path()
         if not pack or not (pack / "manifest.json").is_file():
-            messagebox.showinfo("ScalitreCor", "Brak aktywnego pakietu. Uruchom ROZDZIEL lub Przygotuj pakiet.")
+            self.dialogs.showinfo("ScalitreCor", "Brak aktywnego pakietu. Uruchom ROZDZIEL lub Przygotuj pakiet.")
             return
         self.safe_open(pack)
 
@@ -634,10 +637,10 @@ class App:
             return
         pack = self.repair_path()
         if not pack or not (pack / "manifest.json").is_file():
-            messagebox.showinfo("ScalitreCor", "Najpierw przygotuj pakiet naprawczy.")
+            self.dialogs.showinfo("ScalitreCor", "Najpierw przygotuj pakiet naprawczy.")
             return
         if not self.overwrite.get():
-            messagebox.showinfo("ScalitreCor", "Włącz opcję nadpisywania tłumaczeń, aby ponowić kontrolę po imporcie.")
+            self.dialogs.showinfo("ScalitreCor", "Włącz opcję nadpisywania tłumaczeń, aby ponowić kontrolę po imporcie.")
             return
         files = filedialog.askopenfilenames(title="Wybierz wszystkie poprawione tłumaczenia DeepL (TXT lub ZIP)",
             initialdir=str(pack), filetypes=[("Tłumaczenia DeepL", "*.txt *.zip"), ("Wszystkie pliki", "*.*")])
@@ -651,16 +654,9 @@ class App:
 
     def show_issues(self):
         if not self.warning_lines:
-            messagebox.showinfo("ScalitreCor", "Brak ostrzeżeń z ostatniej operacji.")
+            self.dialogs.showinfo("ScalitreCor", "Brak ostrzeżeń z ostatniej operacji.")
             return
-        win = tk.Toplevel(self.root)
-        win.title("Ostrzeżenia z ostatniej operacji")
-        win.geometry("920x480")
-        p = PALETTES[self.dark]
-        view = ScrolledText(win, wrap="word", bg=p["log"], fg=p["text"], font=("Segoe UI", 10), padx=12, pady=12)
-        view.pack(fill="both", expand=True)
-        view.insert("1.0", "\n\n".join(self.warning_lines))
-        view.configure(state="disabled")
+        self.dialogs.showwarning("Ostrzeżenia z ostatniej operacji","\n\n".join(self.warning_lines))
 
     def extra(self):
         script, args, mutates = TOOLS[self.tool.get()]
@@ -680,14 +676,14 @@ class App:
         self.refresh_dict()
         raw = str(folder_override) if folder_override is not None else self.folder.get().strip().strip('"')
         if not raw:
-            messagebox.showerror("ScalitreCor", "Wybierz katalog roboczy.")
+            self.dialogs.showerror("ScalitreCor", "Wybierz katalog roboczy.")
             return
         folder = Path(raw).expanduser().resolve()
         if not folder.is_dir() or folder == ROOT or ROOT in folder.parents or folder in ROOT.parents:
-            messagebox.showerror("ScalitreCor", "Wskaż istniejący katalog z tekstami, poza katalogiem programu.")
+            self.dialogs.showerror("ScalitreCor", "Wskaż istniejący katalog z tekstami, poza katalogiem programu.")
             return
         if not script.is_file():
-            messagebox.showerror("ScalitreCor", f"Brak skryptu:\n{script}")
+            self.dialogs.showerror("ScalitreCor", f"Brak skryptu:\n{script}")
             return
         if mutates:
             note = "Program wykona kopię TXT/ZIP/MD z katalogu i podkatalogów technicznych.\n"
@@ -703,7 +699,7 @@ class App:
                 note += "Skrypt może zapisać/zmienić tłumaczenia i przenieść oryginały do org."
             else:
                 note += "Narzędzie zapisuje zmiany zgodnie z oryginalną procedurą."
-            if not messagebox.askyesno("Potwierdź operację", f"{label}\n{folder}\n\n{note}\n\nKontynuować?"):
+            if not self.dialogs.askyesno("Potwierdź operację", f"{label}\n{folder}\n\n{note}\n\nKontynuować?"):
                 return
         self.org.set(False)
         self.recent = [str(folder)] + [x for x in self.recent if x != str(folder)][:11]
@@ -852,7 +848,7 @@ class App:
 
     def close(self):
         if self.busy:
-            messagebox.showwarning("ScalitreCor", "Operacja trwa. Poczekaj na jej zakończenie, aby nie przerwać zapisu plików.")
+            self.dialogs.showwarning("ScalitreCor", "Operacja trwa. Poczekaj na jej zakończenie, aby nie przerwać zapisu plików.")
         else:
             self.root.destroy()
 

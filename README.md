@@ -1,6 +1,6 @@
 ﻿# ScalitreCor
 
-**2026.12.25.8c-pre** – wersja przedprodukcyjna (Windows, Python 3.12).
+**2026.12.25.8d-pre** – wersja przedprodukcyjna (Windows, Python 3.12).
 
 Lokalne narzędzie do przygotowania i postedycji tłumaczeń EN–PL z DeepL.
 
@@ -32,3 +32,7 @@ Historia: README_SCALITRECOR.md.
 ## 8c-pre: GUI responsiveness
 
 Windows Tk: expanded uniform image tiles, preserving the original rounded corners and compact button sizing. Log events are buffered per poll; LLM status/button changes no longer repaint unchanged state. Processing engines and the frozen 2.4 validator are unchanged.
+
+## 8d-pre: consistent dialogs
+
+Information, warnings, errors and confirmations use the ScalitreCor theme (light/dark), modal focus, safe negative default and scrollable messages. Native file/folder choosers remain unchanged.
