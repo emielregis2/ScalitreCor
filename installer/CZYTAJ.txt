@@ -1,4 +1,4 @@
-SCALITRECOR 2026.12.25.8b-pre - instalacja Windows x64
+SCALITRECOR 2026.12.25.8c-pre - instalacja Windows x64
 =====================================================
 1. Rozpakuj CALY plik ZIP do katalogu lokalnego.
 2. Uruchom Instaluj.cmd. Nie potrzeba uprawnien administratora.

@@ -1,7 +1,7 @@
 param([string]$TestRoot)
 $ErrorActionPreference = 'Stop'
 try {
-    $version = '2026.12.25.8b-pre'
+    $version = '2026.12.25.8c-pre'
     if (-not [Environment]::Is64BitOperatingSystem) { throw 'Wymagany Windows x64.' }
     $src = Join-Path $PSScriptRoot 'ScalitreCor'
     if (-not (Test-Path (Join-Path $src 'runtime\pythonw.exe'))) { throw 'Rozpakuj caly ZIP, nie tylko instalator.' }

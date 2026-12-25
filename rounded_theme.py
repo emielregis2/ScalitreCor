@@ -7,7 +7,7 @@ import tkinter as tk
 def _rgb(value):
     return tuple(int(value[i:i+2],16) for i in (1,3,5))
 
-def _image(root, fill, radius, outline=None, stroke=1, surface=None):
+def _image(root, fill, radius, outline=None, stroke=1, surface=None, tile=(16,4)):
     n = 2*radius+3
     fg = _rgb(fill)
     edge = _rgb(outline or fill)
@@ -34,9 +34,20 @@ def _image(root, fill, radius, outline=None, stroke=1, surface=None):
                 pixels.extend((*color,255))
             else:
                 pixels.extend((*color,round(255*outer/16)))
+    # Match the original rounded corners; enlarge only the uniform center.
+    tile_x,tile_y = tile
+    border = radius+1
+    row_size = 1+n*4
+    rows = []
+    for y in range(n):
+        row = pixels[y*row_size:(y+1)*row_size]
+        cut = 1+border*4
+        rows.append(bytes(row[:cut]+row[cut:cut+4]*tile_x+row[cut+4:]))
+    pixels = b"".join(rows[:border]+[rows[border]]*tile_y+rows[border+1:])
+    width,height = 2*border+tile_x,2*border+tile_y
     def chunk(tag,data):
         return struct.pack(">I",len(data))+tag+data+struct.pack(">I",zlib.crc32(tag+data)&0xffffffff)
-    png=b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">2I5B",n,n,8,6,0,0,0))+chunk(b"IDAT",zlib.compress(pixels))+chunk(b"IEND",b"")
+    png=b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">2I5B",width,height,8,6,0,0,0))+chunk(b"IDAT",zlib.compress(pixels))+chunk(b"IEND",b"")
     return tk.PhotoImage(master=root,data=base64.b64encode(png))
 
 def use_rounded_theme(root, style, p, dark):
@@ -52,11 +63,21 @@ def use_rounded_theme(root, style, p, dark):
     style.theme_create(name,parent="clam")
     style.theme_use(name)
     refs=cache[name]=[]
-    def image(fill,radius,outline=None,stroke=1,surface=None):
-        obj=_image(root,fill,radius,outline,stroke,surface);refs.append(obj);return obj
+    def image(fill,radius,outline=None,stroke=1,surface=None,tile=(16,4)):
+        obj=_image(root,fill,radius,outline,stroke,surface,tile);refs.append(obj);return obj
     def element(kind,fill,radius,outline=None,states=(),surface=None):
-        normal=image(fill,radius,outline,surface=surface)
-        variants=[(state,image(color,radius,border,width,surface)) for state,color,border,width in states]
+        if kind=="Rounded.card":
+            tile=(192,96)
+        elif "Primary" in kind or "Split" in kind:
+            tile=(96,12)
+        elif "Window" in kind or "Close" in kind:
+            tile=(12,3)
+        elif kind=="Rounded.TButton":
+            tile=(40,6)
+        else:
+            tile=(16,4)
+        normal=image(fill,radius,outline,surface=surface,tile=tile)
+        variants=[(state,image(color,radius,border,width,surface,tile)) for state,color,border,width in states]
         style.element_create(kind,"image",normal,*variants,border=radius+1,padding=0,sticky="nsew")
     radius=max(9,round(12*ratio))
     for label,normal,hover,surface in (

@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent
 SCAL = ROOT / "litert" / "scripts"
 ROZDZIEL = ROOT / "litert-rozdziel" / "scripts"
 DICT = ROOT / "litert-rozdziel" / "poprawki_deepl.txt"
-VERSION = "2026.12.25.8b-pre"
+VERSION = "2026.12.25.8c-pre"
 WORKFLOW = ROZDZIEL / "przebieg_gui.py"
 DIAGNOSTYKA = ROOT / "diagnostyka" / "diagnostyka_lokalna.py"
 KOREKTA = ROOT / "korekta_llm.py"
@@ -562,7 +562,8 @@ class App:
 
     def update_llm_button(self):
         ready=self.llm_available and self.llm_checked_model==self.llm_model.get().strip() and not self.busy
-        self.llm_btn.configure(state="normal" if ready else "disabled")
+        if self.llm_btn.instate(["disabled"]) == bool(ready):
+            self.llm_btn.configure(state="normal" if ready else "disabled")
 
     def check_llm_runtime(self):
         if not self.llm_probe_running:
@@ -714,7 +715,7 @@ class App:
         self.repair_status.set("Operacja w toku…")
         self.summary.set("Operacja w toku…")
         self.status.set("W toku…")
-        self.progress.start(12)
+        self.progress.start(50)
         self.add(f"\n===== {label} | {folder} =====\n")
         threading.Thread(target=self.worker, args=(script, folder, args, mutates), daemon=True).start()
 
@@ -793,18 +794,26 @@ class App:
         self.events.put(("done", (rc, stats)))
 
     def poll(self):
+        lines=[]
+        def flush_lines():
+            if lines:
+                self.add("".join(lines))
+                lines.clear()
         try:
             for _ in range(250):
                 event, value = self.events.get_nowait()
                 if event == "line":
-                    self.add(value)
-                elif event == "llm_capability":
+                    lines.append(value)
+                    continue
+                flush_lines()
+                if event == "llm_capability":
                     model,available,summary=value
                     self.llm_probe_running=False
                     if model==self.llm_model.get().strip():
                         self.llm_available=available
                         self.llm_checked_model=model
-                        self.llm_status.set(summary)
+                        if self.llm_status.get()!=summary:
+                            self.llm_status.set(summary)
                         self.update_llm_button()
                 else:
                     self.busy = False
@@ -837,6 +846,8 @@ class App:
                             else:self.add("\nKorekta LLM nieuruchomiona: zmieniono model, limit lub dostępność.\n")
         except queue.Empty:
             pass
+        finally:
+            flush_lines()
         self.root.after(100, self.poll)
 
     def close(self):

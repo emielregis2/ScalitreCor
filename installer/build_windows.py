@@ -3,7 +3,7 @@ from pathlib import Path
 import importlib.metadata as md
 import hashlib, os, platform, shutil, subprocess, sys, tempfile, zipfile
 
-VERSION = "2026.12.25.8b-pre"
+VERSION = "2026.12.25.8c-pre"
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT.parent / "Instalacja"
 DEPS = ("morfeusz2", "numpy", "numba", "llvmlite")

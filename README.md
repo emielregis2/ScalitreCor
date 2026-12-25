@@ -1,6 +1,6 @@
 ﻿# ScalitreCor
 
-**2026.12.25.8b-pre** – wersja przedprodukcyjna (Windows, Python 3.12).
+**2026.12.25.8c-pre** – wersja przedprodukcyjna (Windows, Python 3.12).
 
 Lokalne narzędzie do przygotowania i postedycji tłumaczeń EN–PL z DeepL.
 
@@ -28,3 +28,7 @@ Testy integracyjne Windows i test częściowego zapisu 7/7 przeszły. Na zestawi
 Testy dotyczące prywatnego korpusu uruchamiać wyłącznie po świadomym wskazaniu danych lokalnych; repozytorium nie zawiera korpusu, logów pilota ani modeli.
 
 Historia: README_SCALITRECOR.md.
+
+## 8c-pre: GUI responsiveness
+
+Windows Tk: expanded uniform image tiles, preserving the original rounded corners and compact button sizing. Log events are buffered per poll; LLM status/button changes no longer repaint unchanged state. Processing engines and the frozen 2.4 validator are unchanged.
