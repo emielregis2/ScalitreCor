@@ -1,0 +1,19 @@
+SCALITRECOR 2026.12.25.8b-pre - instalacja Windows x64
+=====================================================
+1. Rozpakuj CALY plik ZIP do katalogu lokalnego.
+2. Uruchom Instaluj.cmd. Nie potrzeba uprawnien administratora.
+3. Uruchom ScalitreCor z zielonej ikony na pulpicie.
+4. Wybierz katalog roboczy. SCAL i ROZDZIEL dzialaja bez LLM.
+   ROZDZIEL automatycznie zapisuje diagnostyke dla przyszlej korekty.
+
+Pakiet zawiera Python 3.12 x64, Tkinter, Morfeusz2, NumPy i Numba.
+Instalacja i podstawowe dzialanie nie wymagaja internetu.
+Nie zawiera modelu AI. Korekta LLM jest niedostepna bez lokalnego
+serwera LM Studio i pasujacego modelu. Nie pobiera ich automatycznie.
+Tlumaczenie w DeepL wykonuje sie osobno.
+
+Ten sam pakiet dla Dell XPS13 i Alienware (Windows x64).
+Program jest instalowany w LOCALAPPDATA, dane robocze pozostaja
+w wybranym katalogu. Kopia bazy regul jest lokalna; ponowna instalacja
+tej samej wersji nie nadpisuje jej. Program jest wersja przedprodukcyjna.
+Korekta LLM nie zostala jeszcze dopuszczona do masowego uzycia.
