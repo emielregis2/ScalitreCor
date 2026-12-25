@@ -14,6 +14,6 @@ Tlumaczenie w DeepL wykonuje sie osobno.
 
 Ten sam pakiet dla Dell XPS13 i Alienware (Windows x64).
 Program jest instalowany w LOCALAPPDATA, dane robocze pozostaja
-w wybranym katalogu. Kopia bazy regul jest lokalna; ponowna instalacja
-tej samej wersji nie nadpisuje jej. Program jest wersja przedprodukcyjna.
+w wybranym katalogu. Kopia bazy regul jest lokalna; aktualizacja przenosi dotychczasowa
+baze i historie. Ponowna instalacja tej samej wersji nie nadpisuje jej. Program jest wersja przedprodukcyjna.
 Korekta LLM nie zostala jeszcze dopuszczona do masowego uzycia.

@@ -67,6 +67,17 @@ def main():
         print("Testing installer in isolated directory",flush=True)
         run(["powershell.exe","-NoProfile","-ExecutionPolicy","Bypass","-File",stage/"Instaluj.ps1","-TestRoot",Path(tmp)/"install-test"],env=env,cwd=stage)
         assert (Path(tmp)/"install-test"/"Desktop"/"ScalitreCor.lnk").exists()
+        # Test upgrade, including a locally added dictionary rule.
+        migration=Path(tmp)/"upgrade-test"
+        old=migration/"Apps"/"2026.12.25.8e-pre"/"Program"/"baza_regul.json"
+        old.parent.mkdir(parents=True)
+        import json
+        db=json.loads((app/"baza_regul.json").read_bytes())
+        db["reguly"].append({"id":"upgrade_test_unique","zle":"prubnytest","dobrze":"probnytest","klasa":"A","tryb":"auto","aktywna":True,"uwaga":"test","legacy":False})
+        old.write_text(json.dumps(db,ensure_ascii=False),encoding="utf-8")
+        run(["powershell.exe","-NoProfile","-ExecutionPolicy","Bypass","-File",stage/"Instaluj.ps1","-TestRoot",migration],env=env,cwd=stage)
+        assert old.read_bytes()==(migration/"Apps"/VERSION/"Program"/"baza_regul.json").read_bytes()
+        print("UPGRADE_DICTIONARY_OK",flush=True)
         print("INSTALLER_OK",flush=True)
         assert filehash(app/"korekta"/"autonom.py") == filehash(ROOT/"korekta"/"autonom.py")
         assert filehash(app/"korekta_llm.py") == filehash(ROOT/"korekta_llm.py")
