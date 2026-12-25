@@ -1,0 +1,3 @@
+# Preserve exact validated source bytes across checkouts.
+korekta/autonom.py -text
+korekta_llm.py -text

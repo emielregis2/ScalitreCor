@@ -1,0 +1,394 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Raport DIAGNOSTYKA jednego dokumentu",
+ "type": "object",
+ "required": [
+  "format",
+  "program",
+  "nazwa",
+  "pliki",
+  "zawiera_tresc",
+  "dopasowanie",
+  "detektory",
+  "podsumowanie",
+  "wyniki",
+  "zadania_llm"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "format": {
+   "const": "1.0"
+  },
+  "program": {
+   "type": "string"
+  },
+  "nazwa": {
+   "type": "string"
+  },
+  "pliki": {
+   "type": "object",
+   "properties": {
+    "en": {
+     "type": "object",
+     "required": [
+      "nazwa",
+      "sha256",
+      "kodowanie"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "nazwa": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "sha256": {
+       "type": "string"
+      },
+      "kodowanie": {
+       "type": "string"
+      }
+     }
+    },
+    "pl": {
+     "type": "object",
+     "required": [
+      "nazwa",
+      "sha256",
+      "kodowanie"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "nazwa": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "sha256": {
+       "type": "string"
+      },
+      "kodowanie": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "zawiera_tresc": {
+   "type": "boolean"
+  },
+  "dopasowanie": {
+   "type": "object",
+   "required": [
+    "linii_en",
+    "linii_pl",
+    "pewne_pary",
+    "wymaga_uwagi"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "linii_en": {
+     "type": "integer"
+    },
+    "linii_pl": {
+     "type": "integer"
+    },
+    "pewne_pary": {
+     "type": "number"
+    },
+    "wymaga_uwagi": {
+     "type": "boolean"
+    }
+   }
+  },
+  "detektory": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "stan",
+     "wynikow",
+     "sekund",
+     "blad"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "stan": {
+      "enum": [
+       "OK",
+       "BLAD",
+       "NIEDOSTEPNY"
+      ]
+     },
+     "wynikow": {
+      "type": "integer"
+     },
+     "sekund": {
+      "type": "number"
+     },
+     "blad": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  "podsumowanie": {
+   "type": "object",
+   "required": [
+    "slow_pl",
+    "wynikow",
+    "status",
+    "sila",
+    "typy",
+    "zadan_llm",
+    "slow_w_zadaniach",
+    "udzial_slow_w_zadaniach"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "slow_pl": {
+     "type": "integer"
+    },
+    "wynikow": {
+     "type": "integer"
+    },
+    "status": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "integer"
+     }
+    },
+    "sila": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "integer"
+     }
+    },
+    "typy": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "integer"
+     }
+    },
+    "zadan_llm": {
+     "type": "integer"
+    },
+    "slow_w_zadaniach": {
+     "type": "integer"
+    },
+    "udzial_slow_w_zadaniach": {
+     "type": "number"
+    }
+   }
+  },
+  "wyniki": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/wynik"
+   }
+  },
+  "zadania_llm": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/zadanie"
+   }
+  }
+ },
+ "$defs": {
+  "wynik": {
+   "type": "object",
+   "required": [
+    "id",
+    "detektor",
+    "typ",
+    "kategoria",
+    "status",
+    "sila",
+    "waga",
+    "powod",
+    "pl",
+    "en",
+    "dzialanie",
+    "sugestia",
+    "dowody"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "detektor": {
+     "type": "string"
+    },
+    "typ": {
+     "type": "string"
+    },
+    "kategoria": {
+     "type": "string",
+     "description": "Kod z QUALITY_CRITERIA.md"
+    },
+    "status": {
+     "enum": [
+      "POTWIERDZONY",
+      "PODEJRZENIE"
+     ]
+    },
+    "sila": {
+     "enum": [
+      "wysoka",
+      "srednia",
+      "niska",
+      null
+     ],
+     "description": "Tylko dla podejrzeń"
+    },
+    "waga": {
+     "enum": [
+      "duza",
+      "srednia",
+      "mala"
+     ]
+    },
+    "powod": {
+     "type": "string"
+    },
+    "pl": {
+     "$ref": "#/$defs/miejsce"
+    },
+    "en": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "linia",
+       "tekst"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "linia": {
+        "type": "integer"
+       },
+       "tekst": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      }
+     }
+    },
+    "dzialanie": {
+     "enum": [
+      "POPRAWKA_LLM",
+      "UZUPELNIENIE_LLM",
+      "USTAL_NARRATORA",
+      "PONOWNE_TLUMACZENIE_AKAPITU",
+      "TYLKO_INFORMACJA"
+     ]
+    },
+    "sugestia": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "dowody": {
+     "type": "object"
+    }
+   }
+  },
+  "miejsce": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "required": [
+    "linia",
+    "od",
+    "do",
+    "od_pliku",
+    "fragment"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "linia": {
+     "type": "integer"
+    },
+    "od": {
+     "type": "integer"
+    },
+    "do": {
+     "type": "integer"
+    },
+    "od_pliku": {
+     "type": "integer",
+     "description": "Znak od początku tekstu po odczycie. \\r liczy się jako znak, BOM nie."
+    },
+    "fragment": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   }
+  },
+  "zadanie": {
+   "type": "object",
+   "required": [
+    "linia_pl",
+    "linie_en",
+    "kontekst_linie_pl",
+    "slow_pl",
+    "zawiera_potwierdzony",
+    "dzialania",
+    "wyniki"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "linia_pl": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "description": "null = fragmentu nie ma w PL; miejsce wskazują linie_en i kontekst_linie_pl"
+    },
+    "linie_en": {
+     "type": "array",
+     "items": {
+      "type": "integer"
+     }
+    },
+    "kontekst_linie_pl": {
+     "type": "array",
+     "items": {
+      "type": "integer"
+     }
+    },
+    "slow_pl": {
+     "type": "integer"
+    },
+    "zawiera_potwierdzony": {
+     "type": "boolean"
+    },
+    "dzialania": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "wyniki": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ }
+}

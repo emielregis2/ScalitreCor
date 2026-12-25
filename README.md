@@ -1,0 +1,30 @@
+﻿# ScalitreCor
+
+**2026.12.25.8b-pre** – wersja przedprodukcyjna (Windows, Python 3.12).
+
+Lokalne narzędzie do przygotowania i postedycji tłumaczeń EN–PL z DeepL.
+
+## Funkcje
+- SCAL: przygotowanie zbiorczych plików TXT do zewnętrznego tłumaczenia.
+- ROZDZIEL: odbudowanie osobnych plików PL, przeniesienie oryginałów do org, raport rozbieżności oraz automatyczna diagnostyka Python.
+- Edytowalna baza błędów DeepL, import i test reguł.
+- Opcjonalna KOREKTA LLM: Gemma 26B w lokalnym LM Studio, wyłącznie zadania zakwalifikowane przez diagnostykę. Brak modelu nie blokuje podstawowych funkcji.
+- Wyniki LLM w core z sufiksem _core.txt, bez modyfikacji plików EN/PL. Oddzielny raport, propozycje oraz dziennik wznowienia.
+
+## Uruchomienie z kodu
+1. Zainstaluj Python 3.12 x64 z Tkinter.
+2. Opcjonalnie uruchom Instaluj_Diagnostyke.cmd (Morfeusz2, NumPy, Numba; Internet potrzebny podczas instalacji).
+3. Uruchom Uruchom_ScalitreCor.cmd.
+4. Wybierz katalog roboczy. SCAL i ROZDZIEL nie wymagają LLM.
+
+Na komputerze z LM Studio uruchom lokalny serwer na 127.0.0.1:1234 i załaduj model zgodny z polem modelu w aplikacji. Korekta pozostaje nieaktywna bez właściwego środowiska. Nie pobiera modeli ani nie korzysta z zewnętrznego API.
+
+## Wersja 8b-pre
+Zamrożony silnik 2.4 w trybie tylko_dowod. Bez rozszerzonych dowodów 1.1. Zachowuje zweryfikowane korekty także przy pojedynczych nieskutecznych zadaniach; utrata połączenia, zmiana źródła i inne blokady bezpieczeństwa nadal wstrzymują publikację. Raportuje kody przyczyn i liczbę nieudanych zadań. Pracuje na wskazanych liniach, a nie redaguje całego tekstu.
+
+## Status jakości
+Testy integracyjne Windows i test częściowego zapisu 7/7 przeszły. Na zestawie kontrolnym 60 przypadków silnik 2.4 zapisał 10 zmian: 9 dobrych, 1 częściową, 0 złych. Próbka nie potwierdza jeszcze limitu 5% złych zmian na rzeczywistych dokumentach. Korekta LLM jest funkcją testową; zalecana praca na kopii danych. Nie uruchamiać masowo bez oceny pilota. Reguły słownikowe nadal wymagają przeglądu kontekstowości.
+
+Testy dotyczące prywatnego korpusu uruchamiać wyłącznie po świadomym wskazaniu danych lokalnych; repozytorium nie zawiera korpusu, logów pilota ani modeli.
+
+Historia: README_SCALITRECOR.md.

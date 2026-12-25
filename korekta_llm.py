@@ -1,0 +1,309 @@
+"""ScalitreCor pre-release: targeted correction using the local diagnostic report."""
+import argparse, csv, datetime, difflib, hashlib, json, os, re, sys, tempfile
+from pathlib import Path
+DEFAULT_MODEL="gemma-4-26b-a4b-heretic"
+SIGNATURE="ScalitreCor.DIAGNOSTYKA"
+REPORT="raport_diagnostyczny.json"
+SAFE_ERRORS=("Report changed during processing","Document safety threshold triggered","Unflagged text modification","Invalid line modification","Input changed during processing","Unexpected output alteration","Unknown failed task","Failed task modified its line")
+
+def plain(p):
+    return not p.is_symlink() and not getattr(p,"is_junction",lambda:False)()
+
+def checked_path(folder, value, kind):
+    p=Path(value)
+    if p.is_absolute() or ".." in p.parts or len(p.parts)>2: raise ValueError("Invalid report path")
+    if len(p.parts)==2 and (kind!="en" or p.parts[0]!="org"):raise ValueError("Invalid source folder")
+    q=folder/p
+    if not q.is_file() or not plain(q) or not plain(q.parent):raise ValueError("Source unavailable")
+    return q
+
+def read_document(folder, d):
+    f=d["pliki"]
+    en=checked_path(folder,f["en"]["sciezka"],"en")
+    pl=checked_path(folder,f["pl"]["sciezka"],"pl")
+    if not pl.name.lower().endswith(" pl.txt") or en.name.casefold()!=(pl.name[:-7]+".txt").casefold():
+        raise ValueError("Invalid EN/PL pair")
+    a,b=en.read_bytes(),pl.read_bytes()
+    if any(hashlib.sha256(x).hexdigest()!=f[k]["sha256"] for k,x in (("en",a),("pl",b))):raise ValueError("Stale diagnostic report")
+    return en,pl,a,b
+
+def text_lines(raw):
+    return raw.decode("utf-8-sig").split("\n")
+
+def targets(d, en, pl):
+    jobs={}; skipped=0
+    findings={x["id"]:x for x in d["wyniki"]}
+    for j in d["zadania_llm"]:
+        actions=j.get("dzialania",[])
+        if "POPRAWKA_LLM" not in actions:
+            skipped+=1;continue
+        if any(a!="POPRAWKA_LLM" for a in actions):skipped+=1
+        ln=j["linia_pl"]; ens=j["linie_en"]
+        if not isinstance(ln,int) or not 1<=ln<=len(pl) or not ens or any(not isinstance(n,int) or not 1<=n<=len(en) for n in ens):
+            skipped+=1;continue
+        if not pl[ln-1].strip() or len(pl[ln-1].split())>500:skipped+=1;continue
+        source="\n".join(en[n-1].rstrip("\r") for n in ens)
+        if not source.strip() or len(source.split())>700:skipped+=1;continue
+        related=[findings[x] for x in j["wyniki"] if x in findings and findings[x].get("dzialanie")=="POPRAWKA_LLM"]
+        hints=[x["detektor"]+"."+x["typ"] for x in related]
+        priority=0 if any(x.get("status")=="POTWIERDZONY" for x in related) else 1 if any(x.get("sila")=="wysoka" for x in related) else 2
+        jobs[ln]={"id":str(ln),"en":source,"pl":pl[ln-1].rstrip("\r"),"aktywny":True,"sygnal":hints,"en_lines":ens,"priority":priority}
+    return jobs,skipped
+
+def report_scope(report):
+    """Estimate scope relative to the diagnosed corpus, not held documents' tasks."""
+    if report.get("program")!=SIGNATURE or report.get("format")!="1.0":raise ValueError("Unsupported diagnostic report")
+    if report.get("stan") not in ("DIAGNOSTYKA_ZAKONCZONA","NIEPELNY"):raise ValueError("Invalid diagnostic status")
+    docs=report["dokumenty"]
+    words=report["podsumowanie"]["slow_pl"]
+    if type(words) is not int or words<=0 or not isinstance(docs,list):raise ValueError("Invalid diagnostic totals")
+    passed=[d for d in docs if d.get("kwalifikacja_llm")=="KANDYDAT_DO_WERYFIKACJI"]
+    requested=0
+    for d in passed:
+        unique={}
+        for j in d.get("zadania_llm",[]):
+            if type(j.get("linia_pl")) is int and "POPRAWKA_LLM" in j.get("dzialania",[]):unique[j["linia_pl"]]=j.get("slow_pl",0)
+        requested+=sum(unique.values())
+    eligible_words=sum(d.get("podsumowanie",{}).get("slow_pl",0) for d in passed)
+    if type(requested) is not int or requested<0:raise ValueError("Invalid eligible totals")
+    return {"words":words,"requested":requested,"pct":100*requested/max(1,eligible_words),
+            "corpus_pct":100*requested/words,"eligible_words":eligible_words,"eligible_pct":100*requested/max(1,eligible_words),
+            "eligible_docs":len(passed),"held_docs":len(docs)-len(passed)+len(report.get("brakujace_pary",[]))}
+
+def failure_code(reason):
+    """Fixed code for a failed model task; never copies model or document text into the report."""
+    s=str(reason)
+    for key,code in (("ucięta","OUTPUT_TRUNCATED"),("więcej niż jedna","MULTIPLE_JSON_VALUES"),("tekst po wartości","TEXT_AFTER_JSON"),("nieoczekiwany kanał","UNEXPECTED_CHANNEL"),("nie jest tablica","NOT_A_LIST"),("powtórzony klucz","DUPLICATE_KEY"),("niedozwolona stała","INVALID_CONSTANT")):
+        if key in s:return code
+    return "INVALID_JSON" if any(k in s for k in ("Expecting","Extra data","Unterminated","Invalid")) else "OTHER_FORMAT_ERROR"
+
+def doc_name(d):
+    return d.get("pliki",{}).get("pl",{}).get("sciezka") or d.get("nazwa","?")
+
+def run(folder,model,limit=5.0,watki=2,engine=None,audit=False):
+    folder=Path(folder).resolve(strict=True)
+    rp=folder/REPORT
+    if not rp.is_file() or not plain(rp):raise ValueError("Missing diagnostic report; run DIAGNOSTYKA first.")
+    raw=rp.read_bytes()
+    report_hash=hashlib.sha256(raw).hexdigest()
+    report=json.loads(raw)
+    estimate=report_scope(report)
+    if not 0<limit<=20:raise ValueError("Invalid threshold")
+    docs=report["dokumenty"];words=estimate["words"]
+    core=folder/"core"
+    if (core.exists() or core.is_symlink()) and (not core.is_dir() or not plain(core)):raise ValueError("Invalid core folder")
+    results=[];stamp=datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    output_report=folder/f"raport_korekty_llm_{stamp}.json"
+    portion=0.0;actual=0;eligible_words=0;requested_actual=0;overall="PRE_RELEASE";deferred_by_doc={};short_exceptions=0
+    journal_path=None;connection_lost=False
+    suggestions=[];audit_rows=[]
+    proposal_path=folder/f"propozycje_korekty_llm_{stamp}.json"
+    audit_path=folder/f"ocena_korekty_llm_{stamp}.csv"
+    def save_private():
+        if suggestions:
+            with tempfile.NamedTemporaryFile(mode="w",encoding="utf-8",dir=folder,prefix=".propozycje_",suffix=".tmp",delete=False) as f:
+                tmp=Path(f.name);json.dump({"program":"ScalitreCor.PROPOZYCJE","model":model,"diagnostic_sha256":report_hash,"propozycje":suggestions},f,ensure_ascii=False,indent=2);f.flush();os.fsync(f.fileno())
+            try:os.replace(tmp,proposal_path)
+            finally:tmp.unlink(missing_ok=True)
+        if audit and audit_rows:
+            fields=["nr","plik","linia","en","pl_przed","pl_po","fragment_przed","fragment_po","dowod","ocena"]
+            with tempfile.NamedTemporaryFile(mode="w",encoding="utf-8-sig",newline="",dir=folder,prefix=".ocena_",suffix=".tmp",delete=False) as f:
+                tmp=Path(f.name);writer=csv.DictWriter(f,fieldnames=fields,delimiter=";");writer.writeheader()
+                def cell(v):return chr(39)+v if isinstance(v,str) and v.lstrip().startswith(("=","+","-","@")) else v
+                for i,r in enumerate(audit_rows,1):writer.writerow({"nr":i,**{k:cell(v) for k,v in r.items()}})
+                f.flush();os.fsync(f.fileno())
+            try:os.replace(tmp,audit_path)
+            finally:tmp.unlink(missing_ok=True)
+    def save_report():
+        payload={"program":"ScalitreCor.KOREKTA","status":overall,"model":model,"diagnostic_sha256":report_hash,
+                 "scope_pct":round(portion,4),"scope_words":actual,"diagnosed_words":words,"eligible_words":eligible_words,
+                 "corpus_scope_pct":round(100*actual/max(1,words),4),"requested_words":requested_actual,
+                 "deferred_tasks":sum(deferred_by_doc.values()),"short_document_exceptions":short_exceptions,
+                 "changed_words":sum(x.get("changed_words",0) for x in results if x.get("output")),
+                 "context_words_pl":sum(x.get("context_words_pl",0) for x in results),
+                 "context_words_en":sum(x.get("context_words_en",0) for x in results),
+                 "estimated_scope_pct":round(estimate["pct"],4),"estimated_corpus_pct":round(estimate["corpus_pct"],4),
+                 "resume_journal":journal_path.name if journal_path and journal_path.exists() else None,
+                 "tryb":"TYLKO_DOWOD_2.4","propozycje_odlozone":len(suggestions),
+                 "plik_propozycji":proposal_path.name if proposal_path.exists() else None,
+                 "failed_tasks":sum(x.get("failed_tasks",0) for x in results),
+                 "plik_oceny_lokalnej":audit_path.name if audit_path.exists() else None,
+                 "documents":results}
+        with tempfile.NamedTemporaryFile(mode="w",encoding="utf-8",dir=folder,prefix=".raport_korekty_",suffix=".tmp",delete=False) as f:
+            tmp=Path(f.name);json.dump(payload,f,ensure_ascii=False,indent=2);f.flush();os.fsync(f.fileno())
+        try:os.replace(tmp,output_report)
+        finally:tmp.unlink(missing_ok=True)
+    for name in report.get("brakujace_pary",[]):
+        results.append({"file":name,"status":"SKIPPED","reason":"NO_ORIGINAL","tasks":0,"changes":0})
+    verified=[]
+    seen=set()
+    for d in docs:
+        row={"file":doc_name(d),"status":"SKIPPED","tasks":0,"changes":0}
+        if d.get("kwalifikacja_llm")!="KANDYDAT_DO_WERYFIKACJI":
+            row["reason"]="DIAGNOSTIC_HOLD";results.append(row);continue
+        try:
+            en,pl,a,b=read_document(folder,d)
+            key=pl.name.casefold()
+            if key in seen:raise ValueError("Duplicate diagnostic pair")
+            seen.add(key)
+            output=core/(pl.stem+"_core.txt")
+            if output.exists() or output.is_symlink():
+                row.update(status="EXISTS",reason="CORE_ALREADY_EXISTS");results.append(row);continue
+            es,ps=text_lines(a),text_lines(b)
+            jobs,skipped=targets(d,es,ps)
+            verified.append((d,en,pl,a,b,es,ps,jobs,skipped))
+        except (OSError,ValueError,TypeError,KeyError) as exc:
+            row["reason"]="INVALID_OR_STALE_PAIR";row["error"]=str(exc);results.append(row)
+    # Prioritize confirmed -> high -> medium. Enforce both budgets without
+    # sending any line twice. A short document may get one task only if the
+    # whole eligible-folder budget still permits it; the report records this.
+    doc_words=[sum(len(l.split()) for l in x[6]) for x in verified]
+    eligible_words=sum(doc_words)
+    requested_actual=sum(len(j["pl"].split()) for x in verified for j in x[7].values())
+    folder_budget=int(eligible_words*limit/100)
+    doc_budgets=[int(n*limit/100) for n in doc_words]
+    doc_used=[0]*len(verified); chosen=[set() for _ in verified]
+    all_jobs=sorted((j["priority"],i,n,len(j["pl"].split())) for i,x in enumerate(verified) for n,j in x[7].items())
+    for _,i,n,cost in all_jobs:
+        if actual+cost>folder_budget:continue
+        exception=doc_used[i]+cost>doc_budgets[i]
+        if exception and (chosen[i] or doc_words[i]>=200):continue
+        chosen[i].add(n);doc_used[i]+=cost;actual+=cost
+        if exception:short_exceptions+=1
+    selected=[]
+    for i,x in enumerate(verified):
+        original_jobs=x[7];keep={n:j for n,j in original_jobs.items() if n in chosen[i]}
+        deferred=len(original_jobs)-len(keep)
+        if deferred:deferred_by_doc[x[2].name]=deferred
+        if original_jobs and not keep:
+            results.append({"file":x[2].name,"status":"SKIPPED","reason":"SCOPE_LIMIT","tasks":0,"deferred_tasks":deferred,"changes":0})
+            continue
+        selected.append(x[:7]+(keep,x[8]+deferred))
+    verified=selected
+    portion=100*actual/max(1,eligible_words)
+    print(f"LLM PLAN: {len(verified)} qualified documents, {actual}/{eligible_words} eligible words ({portion:.2f}%), {100*actual/max(1,words):.2f}% of diagnosed corpus, {sum(deferred_by_doc.values())} deferred tasks, {sum(x['status']=='SKIPPED' for x in results)} blocked",flush=True)
+    if not verified:
+        overall="NO_NEW_DOCUMENTS";save_report()
+        print(f"LLM COMPLETE: no new documents. Report: {output_report.name}",flush=True)
+        return 2 if any(x["status"]=="SKIPPED" for x in results) else 0
+    real_engine=engine is None
+    if real_engine:
+        import urllib.request
+        from korekta import autonom
+        if any(x[7] for x in verified):
+            opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),autonom.Bez())
+            with opener.open('http://127.0.0.1:1234/v1/models',timeout=5) as response:
+                models={x['id'] for x in json.load(response).get('data',[])}
+            if model not in models:raise ValueError('Selected model not available in local LM Studio')
+        if any(x[7] for x in verified):
+            engine_hash=hashlib.sha256(Path(autonom.__file__).read_bytes()).hexdigest()
+            journal_key=hashlib.sha256((report_hash+"|"+model+"|"+engine_hash).encode()).hexdigest()[:24]
+            journal_path=folder/f"_Scalitre_llm_dziennik_{journal_key}.jsonl"
+            if not plain(journal_path) or (journal_path.exists() and not journal_path.is_file()):raise ValueError("Invalid local LLM journal")
+        client=autonom.Klient("http://127.0.0.1:1234",dziennik=journal_path)
+        def engine(items,document_words):
+            return autonom.koryguj(client,items,model,[model],watki=watki,postep=True,slowa_dokumentu=document_words,tylko_dowod=True)
+    core.mkdir(exist_ok=True)
+    save_report()
+    for i,(d,en,pl,a,b,es,ps,jobs,skipped) in enumerate(verified,1):
+        output=core/(pl.stem+"_core.txt")
+        row={"file":pl.name,"tasks":len(jobs),"unhandled_tasks":skipped,"deferred_tasks":deferred_by_doc.get(pl.name,0),"changes":0,"changed_words":0}
+        if output.exists() or output.is_symlink():
+            row["status"]="EXISTS";results.append(row);save_report();continue
+        try:
+            if hashlib.sha256(rp.read_bytes()).hexdigest()!=report_hash:raise ValueError("Report changed during processing")
+            if jobs:
+                # Supply adjacent context only; only report-selected lines are active.
+                ctx={}
+                for n,j in jobs.items():
+                    lo=min(j["en_lines"]);hi=max(j["en_lines"])
+                    for m,k in ((n-1,lo-1),(n+1,hi+1)):
+                        if 1<=m<=len(ps) and m not in jobs:
+                            ctx[m]={"id":str(m),"pl":ps[m-1].rstrip("\r"),"en":es[k-1].rstrip("\r") if 1<=k<=len(es) else "","aktywny":False,"context_type":"adjacent EN and PL, not aligned"}
+                row["context_words_pl"]=sum(len(x["pl"].split()) for x in ctx.values())
+                row["context_words_en"]=sum(len(x["en"].split()) for x in ctx.values())
+                combined={**ctx,**jobs}
+                items=[combined[n] for n in sorted(set(ctx)|set(jobs))]
+                document_words=sum(len(line.split()) for line in ps)
+                corrected,decisions,failed,stats=engine(items,document_words) if real_engine else engine(items)
+                if stats.get("hamulec_dokumentu"):raise ValueError("Document safety threshold triggered")
+                if any(corrected.get(str(n),x["pl"])!=x["pl"] for n,x in ctx.items()):raise ValueError("Unflagged text modification")
+                for n,j in jobs.items():
+                    value=corrected.get(str(n),j["pl"])
+                    if not isinstance(value,str) or "\n" in value or "\r" in value:raise ValueError("Invalid line modification")
+                    if value!=j["pl"]:
+                        ps[n-1]=value+("\r" if ps[n-1].endswith("\r") else "")
+                        row["changes"]+=1
+                        row["changed_words"]+=sum(max(i2-i1,j2-j1) for tag,i1,i2,j1,j2 in difflib.SequenceMatcher(None,j["pl"].split(),value.split(),autojunk=False).get_opcodes() if tag!="equal")
+                row["unhandled_tasks"]+=len(failed)
+                row["failed_tasks"]=len(failed)
+                # A failed task leaves its own line untouched. Verified changes in other
+                # lines do not depend on it. Lost connections raise OSError and never get here.
+                failed_ids=set()
+                for x in failed:
+                    ln=x.get("id")
+                    if not isinstance(ln,str) or not ln.isdigit() or int(ln) not in jobs:raise ValueError("Unknown failed task")
+                    if corrected.get(ln,jobs[int(ln)]["pl"])!=jobs[int(ln)]["pl"]:raise ValueError("Failed task modified its line")
+                    failed_ids.add(int(ln))
+                if failed:row["failed_details"]=[{"line":int(x["id"]),"code":failure_code(x.get("powod")),"words":len(jobs[int(x["id"])]["pl"].split())} for x in failed]
+                row["engine_stats"]={k:stats[k] for k in ("slowa_hamulca","hamulec_dokumentu","zapisane","propozycje") if k in stats}
+                row["engine_stats"]["model"]={k:v for k,v in stats.get("model",{}).items() if isinstance(v,(int,float))}
+                pending=[];accepted=[]
+                for w in decisions:
+                    ln=w.get("id")
+                    if not isinstance(ln,str) or not ln.isdigit() or int(ln) not in jobs:continue
+                    j=jobs[int(ln)]
+                    if not isinstance(w.get("old"),str) or not isinstance(w.get("new"),str):continue
+                    if w.get("propozycja") is True and w.get("stan")=="ZOSTAW":
+                        pending.append({"plik":pl.name,"linia":int(ln),"en":j["en"],"pl":j["pl"],"old":w["old"],"new":w["new"],"od":w.get("start"),"typ":w.get("typ"),"powod":w.get("powod")})
+                    elif audit and w.get("stan")=="ZAPISZ":
+                        accepted.append({"plik":pl.name,"linia":int(ln),"en":j["en"],"pl_przed":j["pl"],"pl_po":corrected.get(ln,j["pl"]),"fragment_przed":w["old"],"fragment_po":w["new"],"dowod":w.get("dowod") or "kontrola formy","ocena":""})
+                row["propozycje_odlozone"]=len(pending)
+                row["decisions"]=[{"line":w.get("id"),"type":w.get("typ"),"status":w.get("stan")} for w in decisions]
+            if en.read_bytes()!=a or pl.read_bytes()!=b:raise ValueError("Input changed during processing")
+            if jobs and pending:
+                suggestions.extend(pending)
+                save_private()
+            if jobs and failed_ids and not row["changes"]:
+                # Nothing to keep: publish no CORE, so the document can be tried again.
+                row["status"]="RETRY";row["reason"]="MODEL_TASKS_FAILED_NO_CHANGES"
+                results.append(row);save_report()
+                print(f"LLM {i}/{len(verified)}: RETRY; 0 changes, {row['unhandled_tasks']} unhandled",flush=True)
+                continue
+            out=(b"\xef\xbb\xbf" if b.startswith(b"\xef\xbb\xbf") else b"")+"\n".join(ps).encode("utf-8")
+            # No reformatting, even when there are no accepted corrections.
+            if not row["changes"] and out!=b:raise ValueError("Unexpected output alteration")
+            with output.open("xb") as f:
+                try:f.write(out);f.flush();os.fsync(f.fileno())
+                except BaseException:
+                    f.close();output.unlink(missing_ok=True);raise
+            if jobs and accepted:
+                audit_rows.extend(accepted);save_private()
+            row["status"]="REVIEW" if row["unhandled_tasks"] or row.get("propozycje_odlozone",0) else "CORE_PRE_RELEASE"
+            row["output"]=output.name
+        except Exception as exc:
+            connection_lost=connection_lost or isinstance(exc,OSError)
+            row["status"]="ERROR";row["error"]=type(exc).__name__
+            if type(exc) is ValueError and str(exc) in SAFE_ERRORS:row["reason"]=str(exc)
+        results.append(row);save_report()
+        print(f"LLM {i}/{len(verified)}: {row['status']}; {row['changes']} changes, {row['unhandled_tasks']} unhandled",flush=True)
+    unmatched=sum(x["status"]=="SKIPPED" for x in results)
+    incomplete=unmatched or any(x["status"] in ("ERROR","REVIEW","RETRY") for x in results)
+    overall="PRE_RELEASE_PARTIAL" if incomplete else "PRE_RELEASE_COMPLETE"
+    # Keep the cache only if the run was interrupted before reaching this point.
+    # A completed run can include invalid cached responses, so retry afresh.
+    if journal_path is not None and plain(journal_path) and not connection_lost:journal_path.unlink(missing_ok=True)
+    save_report()
+    print(f"LLM COMPLETE: {len(results)} documents, {sum(x['changes'] for x in results if x.get('output'))} changes, {unmatched} blocked. Report: {output_report.name}",flush=True)
+    return 2 if incomplete else 0
+
+def main():
+    a=argparse.ArgumentParser();a.add_argument("folder");a.add_argument("--model",default=DEFAULT_MODEL);a.add_argument("--limit",type=float,default=5);a.add_argument("--threads",type=int,choices=(1,2,4),default=2)
+    a.add_argument("--audit",action="store_true",help="Local CSV of accepted changes; use only in a local test folder.")
+    x=a.parse_args()
+    try:return run(x.folder,x.model,x.limit,x.threads,audit=x.audit)
+    except (OSError,ValueError,RuntimeError,KeyError) as e:
+        print("UWAGA: "+str(e),flush=True);return 2
+
+if __name__=="__main__":sys.exit(main())
+

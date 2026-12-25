@@ -1,0 +1,477 @@
+# Slownik poprawek bledow DeepL (skill litert-rozdziel).
+# Format: bledna forma => poprawna forma. '#' zaczyna komentarz.
+# Zamieniane sa tylko CALE wyrazy, bez rozroznienia wielkosci liter (wielkosc liter jest zachowana).
+# Nowe wpisy dopisuje sie na polecenie Darka ("ten wyraz jest bledny, powinno byc tamto").
+
+# Tryb rozkazujacy od "lizac" (DeepL daje -lizaj zamiast -liz): w danych ok. 800 wystapien i tylko 33 poprawne "poliz"
+polizaj => poliż
+polizajcie => poliżcie
+wylizaj => wyliż
+wylizajcie => wyliżcie
+oblizaj => obliż
+zlizaj => zliż
+
+# Tryb rozkazujacy od "wytrysnac" (DeepL daje wytryskaj zamiast wytrysnij): zgloszone przez Darka; forma liczby mnogiej dopisana na zasadzie analogii
+wytryskaj => wytryśnij
+wytryskajcie => wytryśnijcie
+
+# Czas przeszly, 3. os. l. mn. rodzaju meskoosobowego od "gryzc" (DeepL daje gryzili zamiast gryzli): zgloszone przez Darka; formy z -smy/-scie dopisane z analogii
+gryzili => gryźli
+gryziliśmy => gryźliśmy
+gryziliście => gryźliście
+# KANDYDACI (formy NIE istnieja w slowniku hunspell pl_PL i nie kolidują z poprawnymi, ale nie ma jeszcze danych, ze DeepL je tworzy; dopisac po skanie, gdy wystepuja):
+#   przedrostki u, za, prze, na, pod, ob, w, wy, roz, do, od, przy, nad, z  +  gryzili | gryziliśmy | gryziliście  =>  to samo z gryźli | gryźliśmy | gryźliście
+#   np. ugryzili => ugryźli, zagryzili => zagryźli, przygryzili => przygryźli
+# KANDYDACI z rodzin pokrewnych (formy nie istnieja; zweryfikowane w pl_PL; dopisac po skanie): zalizaj/nalizaj/podlizaj/przelizaj/ulizaj => zaliż/naliż/podliż/przeliż/uliż;
+#   ssaj/possaj/wyssaj/zassaj/wessaj/dossaj => ssij/possij/wyssij/zassij/wessij/dossij; trysnij/wytrysnij => tryśnij/wytryśnij; wsunij/wysunij/rozsunij => wsuń/wysuń/rozsuń;
+#   ścisnij => ściśnij; dotknaj => dotknij; szeptaj/wyszeptaj => szepcz/wyszepcz; jęczaj => jęcz; krzyczaj => krzycz; dojdzij/przyjdzij/wejdzij/zejdzij => dojdź/przyjdź/wejdź/zejdź
+# UWAGA: formy ISTNIEJACE w polszczyznie (np. wytryskaj, tryskaj, wepchaj, obciagaj, wciagaj, spuszczaj) sa poprawne - tylko na wyrazna decyzje Darka (jak wytryskaj).
+
+# Tryb rozkazujacy NIEDOKONANY od "wylizywac" (wylizuj to POPRAWNE slowo, ale Darek chce formy dokonanej wyliz): decyzja Darka; forma z -cie dopisana z analogii
+wylizuj => wyliż
+wylizujcie => wyliżcie
+# DO DECYZJI Darka (poprawne formy niedokonane, tej samej rodziny jak wylizuj - NIE poprawiac bez decyzji): oblizuj, zlizuj, zalizuj, podlizuj, ulizuj.
+# Formy NIEISTNIEJACE (bezpieczne, dopisac po skanie danych): polizuj, polizujcie => poliż, poliżcie; nalizuj => naliż; przelizuj => przeliż.
+
+# Przymiotnik "mamusiowy" (POPRAWNE potoczne slowo, ale Darek chce standardowego "matczyny"): decyzja Darka zgloszona dla formy "mamusiowej"; reszta odmiany z analogii.
+# UWAGA ZNACZENIOWA: "mamusiowy" moze tez znaczyc "nalezacy do mamusi" (np. mamusiowa pupcia) - przed zastosowaniem do ISTNIEJACYCH tlumaczen obejrzec konteksty (skan --sucho z przykladami).
+# REGULY WYLACZONE (zakomentowane) po skanie 6546 tlumaczen: 180 trafien, w wiekszosci "mommy" jako rola/osoba (mamusiowa dziurka, mamusiowy chlopczyk, mamusiowy kink,
+#   mamusiowa lista niegrzecznych chlopcow), gdzie "matczyny" zmienia sens; poprawna forma dzierzawcza to "mamusin". Wlaczyc dopiero po decyzji Darka (np. tylko konteksty glos/sposob/milosc).
+# WYLACZONE: mamusiowy => matczyny
+# WYLACZONE: mamusiowa => matczyna
+# WYLACZONE: mamusiowe => matczyne
+# WYLACZONE: mamusiowi => matczyni
+# WYLACZONE: mamusiowego => matczynego
+# WYLACZONE: mamusiowej => matczynej
+# WYLACZONE: mamusiowych => matczynych
+# WYLACZONE: mamusiowemu => matczynemu
+# WYLACZONE: mamusiowym => matczynym
+# WYLACZONE: mamusiową => matczyną
+# WYLACZONE: mamusiowymi => matczynymi
+
+# Rozkaznik NIEDOKONANY od "wytryskiwac" (wytryskuj to POPRAWNE slowo, ale Darek chce formy dokonanej, jak przy wytryskaj): decyzja Darka; forma z -cie z analogii
+wytryskuj => wytryśnij
+wytryskujcie => wytryśnijcie
+
+# Czas przeszly od "piescic" (DeepL daje pieszczili zamiast piescili): zgloszone przez Darka (skan: 60 trafien w 53 plikach); formy z -smy/-scie (7 trafien dla -smy) z analogii
+pieszczili => pieścili
+pieszcziliśmy => pieściliśmy
+pieszcziliście => pieściliście
+
+# Tryb rozkazujacy: DeepL tworzy nieistniejace formy (skan slow spoza slownika, ok. 7900 plikow); poprawne formy podal Darek; liczba mnoga (-cie) z analogii
+ścisnij => ściśnij
+ścisnijcie => ściśnijcie
+dorosnij => dorośnij
+dorosnijcie => dorośnijcie
+rozpnij => rozepnij
+rozpnijcie => rozepnijcie
+gryzij => gryź
+gryzijcie => gryźcie
+
+# Tryb rozkazujacy (skan slow spoza slownika): ssaj to potoczne, nie standardowe; poprawne formy podal Darek (ssij); zacisnij => zaciśnij; formy -cie z analogii (zacisnijcie)
+ssaj => ssij
+ssajcie => ssijcie
+zacisnij => zaciśnij
+zacisnijcie => zaciśnijcie
+
+# "mamusiow*" jako przydawka ("mommy cunt", "mommy-hole"): Darek uznal, ze formy mamusiowa/mamusiowej/mamusiową/mamusiowych to po prostu "mamusi" (zamiana w miejscu, bez przestawiania wyrazow).
+# Pozostale formy (mamusiowy, mamusiowe, mamusiowym, mamusiowego, mamusiowymi) zostaja bez zmian; reguly "mamusiowy => matczyny" powyzej pozostaja WYLACZONE (analiza 182 wystapien: zadne nie jest "motherly").
+mamusiowa => mamusi
+mamusiowej => mamusi
+mamusiową => mamusi
+mamusiowych => mamusi
+
+
+# Zgloszone przez Darka (2026-10-28), po przegladzie korpusu (6634 tlumaczen). Formy nieistniejace lub bledne w kontekscie; reguly frazowe dbaja o zgodnosc rodzaju. Kolejnosc ma znaczenie (frazy przed regulami ogolnymi).
+# figi: DeepL daje figowek/figowki zamiast fig/figi (korpus: 21 + 1 trafien, same bielizna)
+figówek => fig
+figówki => figi
+# usadowic: DeepL daje usadownimy (5 trafien, wszystkie "usadownimy sie wygodniej")
+usadownimy => usadowimy
+# muchołapka: DeepL gubi "l" (1 trafienie) albo rozbija wyraz (0 trafien w korpusie)
+mucholapka => muchołapka
+mucho łapka => muchołapka
+# rzadzic: w korpusie 2/2 trafienia to "zaczely sie rzadzic" => "zaczely byc rzadsze" (zgodna skladnia); regula ogolna zgodnie z polecenim Darka
+się rzadzić => być rzadsze
+rzadzić => rzadsze
+# wirowa: POPRAWNY przymiotnik ("pompa wirowa"), ale w korpusie 3/3 trafienia to bledne "wiruje" (mu, wokol) - dlatego tylko frazy
+wirowa mu => wiruje mu
+wirowa wokół => wiruje wokół
+# pożądać: pozadaje (24 trafienia; zgloszone przez Darka); pozadac bez "c" na koncu (16 trafien; dopisane z przegladu, niezgloszone)
+pożądaje => pożąda
+pożądac => pożądać
+# łono: DeepL daje lonowka/lonowke/lonowki/lone zamiast lono (korpus: 39 trafien). Przymiotnik przed rzeczownikiem zmienia rodzaj (zenski -> nijaki): frazy PRZED regulami ogolnymi.
+czarna, gęsta krzakowata łonówka była mokra => czarne, gęste krzakowate łono było mokre
+swoją ogoloną łonówkę => swoje ogolone łono
+swoją wygoloną łonówkę => swoje wygolone łono
+ogoloną łonówkę => ogolone łono
+wygoloną łonówkę => wygolone łono
+owłosioną łonówkę => owłosione łono
+nagą łonówkę => nagie łono
+gotową łonówkę => gotowe łono
+wygolona łonówka => wygolone łono
+wygoloną, owłosioną łonę => wygolone, owłosione łono
+wygoloną łonę => wygolone łono
+mokrą łonę => mokre łono
+moją łonę => moje łono
+łonówki uderzającej => łona uderzającego
+łonówkę => łono
+łonówki => łona
+łonówka => łono
+łonę => łono
+# BEZ regul (do decyzji Darka): "lonow" (1 trafienie: "owocem jego lonow") i "lonowek" (2 trafienia: "faktura moich lonowek") - nieznane znaczenie.
+
+# Dopisane 2026-10-29
+# kielochy: DeepL daje 'kielochy' zamiast 'majtki' (korpus: 1 trafienie: 'kielochy kapielowe'); 'kieloch' nie jest polskim slowem, wiec cala odmiana liczby mnogiej
+kielochy => majtki
+kielochów => majtek
+kielochom => majtkom
+kielochami => majtkami
+kielochach => majtkach
+# rozkroszyc: DeepL daje 'rozkroszyla' zamiast 'rozkraczyla' ('rozkroszyc' nie istnieje po polsku; zgloszone z nowego tlumaczenia, 0 trafien w starym korpusie) - cala odmiana
+rozkroszyć => rozkraczyć
+rozkroszył => rozkraczył
+rozkroszyła => rozkraczyła
+rozkroszyło => rozkraczyło
+rozkroszyli => rozkraczyli
+rozkroszyły => rozkraczyły
+rozkroszyłem => rozkraczyłem
+rozkroszyłam => rozkraczyłam
+rozkroszyłeś => rozkraczyłeś
+rozkroszyłaś => rozkraczyłaś
+rozkroszyliśmy => rozkraczyliśmy
+rozkroszyłyśmy => rozkraczyłyśmy
+rozkroszyliście => rozkraczyliście
+rozkroszyłyście => rozkraczyłyście
+rozkroszę => rozkraczę
+rozkroszysz => rozkraczysz
+rozkroszy => rozkraczy
+rozkroszymy => rozkraczymy
+rozkroszycie => rozkraczycie
+rozkroszą => rozkraczą
+rozkrosz => rozkracz
+rozkroszcie => rozkraczcie
+rozkroszając => rozkraczając
+rozkroszywszy => rozkraczywszy
+rozkroszony => rozkraczony
+rozkroszona => rozkraczona
+rozkroszone => rozkraczone
+rozkroszeni => rozkraczeni
+rozkroszonego => rozkraczonego
+rozkroszonej => rozkraczonej
+rozkroszonym => rozkraczonym
+rozkroszoną => rozkraczoną
+rozkroszonych => rozkraczonych
+rozkroszonymi => rozkraczonymi
+
+# Dopisane 2026-10-29 (czesc 2)
+# piwonoz*: DeepL daje 'piwonozny' (nie istnieje po polsku) zamiast 'piwny' (np. 'piwnych oczach'); korpus: 1 trafienie, cala odmiana przymiotnika
+piwonożny => piwny
+piwonożna => piwna
+piwonożne => piwne
+piwonożni => piwni
+piwonożnego => piwnego
+piwonożnej => piwnej
+piwonożnemu => piwnemu
+piwonożnym => piwnym
+piwonożną => piwną
+piwonożnych => piwnych
+piwonożnymi => piwnymi
+# masazowac: DeepL daje 'masazowalem' zamiast 'masowalem'; 'masazowac' nie istnieje (poprawnie: masowac). TYLKO formy czasownikowe: przymiotniki 'masazowy/-a/-ego/-ych' i rzeczowniki 'masaz', 'masazysta', 'masazer', 'masazowi' (celownik) sa poprawne i zostaja bez zmian
+masażować => masować
+masażowałem => masowałem
+masażowałam => masowałam
+masażowałeś => masowałeś
+masażowałaś => masowałaś
+masażował => masował
+masażowała => masowała
+masażowało => masowało
+masażowaliśmy => masowaliśmy
+masażowałyśmy => masowałyśmy
+masażowaliście => masowaliście
+masażowałyście => masowałyście
+masażowali => masowali
+masażowały => masowały
+masażowałbym => masowałbym
+masażowałabym => masowałabym
+masażowałby => masowałby
+masażowałaby => masowałaby
+masażowaliby => masowaliby
+masażowałyby => masowałyby
+masażuję => masuję
+masażujesz => masujesz
+masażuje => masuje
+masażujemy => masujemy
+masażujecie => masujecie
+masażują => masują
+masażując => masując
+masażuj => masuj
+masażujcie => masujcie
+masażowanie => masowanie
+masażowany => masowany
+masażowana => masowana
+masażowane => masowane
+masażowani => masowani
+masażowanego => masowanego
+masażowanej => masowanej
+masażowanym => masowanym
+masażowaną => masowaną
+masażowanych => masowanych
+masażowanymi => masowanymi
+# tatow*: poprawna forma przymiotnika, ale potoczna; zmieniamy tylko NEUTRALNE pary na 'X taty' (przestawienie szyku). 'tatowi' (celownik: 'tatowi trudno') jest poprawne i NIE jest ruszane
+tatowym samochodem => samochodem taty
+tatowego jeepa => jeepa taty
+tatowym biurku => biurku taty
+tatowe graty => graty taty
+
+# Dopisane 2026-11-04
+# piastujacymi: DeepL daje 'piastujacymi' (np. 'ustami piastujacymi cenna lechtaczke') zamiast 'pieszczacymi'. 'piastowac' jest poprawne (urzad, stanowisko, 'cradle'), wiec zamieniamy TYLKO te forme (korpus: 1 trafienie, bez poprawnych uzyc tej formy); 'piastuje', 'piastujace', 'piastujac' itd. zostaja bez zmian
+piastującymi => pieszczącymi
+
+# Dopisane 2026-11-05
+# wijac -> wic: DeepL daje 'wijali sie', 'wijala sie' zamiast 'wili sie', 'wila sie' (czasownik 'wic sie': wile, wila, wilo, wili, wily; teraz wije, wiesz...). Bledna odmiana 'wijac' nie istnieje po polsku; korpus: wijali x41, wijalismy x25, wijeala x35, wijala x11 i inne. Poprawne formy (wije, wijac, wijacy, wije, wijesz, wijemy, wijecie, wila, wili) i zlozenia (zwijal, rozwijala, odwijali) zostaja bez zmian (regula lapie tylko cale slowa)
+wijali => wili
+wijaliśmy => wiliśmy
+wijaliście => wiliście
+wijał => wił
+wijała => wiła
+wijało => wiło
+wijały => wiły
+wijałam => wiłam
+wijałem => wiłem
+wijałeś => wiłeś
+wijałaś => wiłaś
+wijałyśmy => wiłyśmy
+wijałyście => wiłyście
+wijeł => wił
+wijeła => wiła
+wijeło => wiło
+wijeły => wiły
+wijełam => wiłam
+wijełem => wiłem
+wijam => wiję
+wijasz => wijesz
+
+# Dopisane 2026-11-06
+# zrumienila sie -> zarumienila sie: DeepL daje 'zrumienila sie' (o rumiencu na twarzy) zamiast 'zarumienila sie'. Na prosbe Darka TYLKO ten zwrot; 'zrumienic' jest poprawne w kuchni ('zrumienila cebule', 'zrumienione ciasto'), wiec nie zamieniamy samego slowa ani innych form
+zrumieniła się => zarumieniła się
+
+# Dopisane 2026-11-08
+# gestnial -> nabrzmiewal (o czesci ciala: 'narzad, ktory gestnial pod wplywem jej dotyku'): DeepL daje 'gestnial' zamiast 'nabrzmiewal'. 'gestniec' jest poprawne o zupie, mgle, powietrzu, atmosferze, sokach ('powietrze gestnialo', 'atmosfera gestniala', 'soki gestnialy'), wiec reguly dotycza TYLKO formy 'gestnial' bezposrednio po podmiocie anatomicznym (narzad, kutas, penis, czlonek, fiut, trzon), z 'ktory' lub bez. Czas terazniejszy ('kutas gestnieje'), imieslowy ('gestniejacy kutas') i inne rodzaje ('gestniala', 'gestnialo') zostaja bez zmian
+narząd, który gęstniał => narząd, który nabrzmiewał
+narząd gęstniał => narząd nabrzmiewał
+kutas, który gęstniał => kutas, który nabrzmiewał
+kutas gęstniał => kutas nabrzmiewał
+penis, który gęstniał => penis, który nabrzmiewał
+penis gęstniał => penis nabrzmiewał
+członek, który gęstniał => członek, który nabrzmiewał
+członek gęstniał => członek nabrzmiewał
+fiut, który gęstniał => fiut, który nabrzmiewał
+fiut gęstniał => fiut nabrzmiewał
+trzon, który gęstniał => trzon, który nabrzmiewał
+trzon gęstniał => trzon nabrzmiewał
+
+# Dopisane 2026-11-09
+# gestnieje -> nabrzmiewa (czas terazniejszy, o czesci ciala: 'kutas gestnieje'): ten sam blad DeepL co 'gestnial' (dopisane 2026-11-08), na prosbe Darka takze w czasie terazniejszym (w korpusie 'kutas gestnieje' x41, 'trzon gestnieje' x5, 'penis gestnieje' x3). Reguly dotycza TYLKO formy 'gestnieje' bezposrednio po podmiocie anatomicznym (narzad, kutas, penis, czlonek, fiut, trzon), z 'ktory' lub bez; 'atmosfera gestnieje', 'powietrze gestnieje', 'sos gestnieje' zostaja. Imieslowy ('gestniejacy kutas') i inne rodzaje ('gestniala', 'gestnialo') bez zmian
+narząd, który gęstnieje => narząd, który nabrzmiewa
+narząd gęstnieje => narząd nabrzmiewa
+kutas, który gęstnieje => kutas, który nabrzmiewa
+kutas gęstnieje => kutas nabrzmiewa
+penis, który gęstnieje => penis, który nabrzmiewa
+penis gęstnieje => penis nabrzmiewa
+członek, który gęstnieje => członek, który nabrzmiewa
+członek gęstnieje => członek nabrzmiewa
+fiut, który gęstnieje => fiut, który nabrzmiewa
+fiut gęstnieje => fiut nabrzmiewa
+trzon, który gęstnieje => trzon, który nabrzmiewa
+trzon gęstnieje => trzon nabrzmiewa
+
+# Dopisane 2026-11-10
+# okrzyknela -> krzyknela w OPISIE DIALOGU ('Tak!' – okrzyknela Mia): DeepL daje 'okrzyknela' zamiast 'krzyknela' (korpus: 11 trafien, w tym 9 po myslniku). 'okrzyknac' jest poprawne w znaczeniu 'oglosic kogos kims' ('okrzyknela go krolem', 'okrzykniety szalencem'), wiec reguly dotycza tylko 'okrzyknela' po myslniku/zamykajacym cudzyslowie oraz 'okrzyknela ochrypłym glosem'. 'Okrzyknela sie' (zostaje: po zamianie wyszloby 'krzyknela sie'), formy 'okrzyknal', 'okrzyknely', 'okrzyknalem' i bierne ('okrzykniety') bez zmian (do decyzji Darka)
+– okrzyknęła => – krzyknęła
+”, okrzyknęła => ”, krzyknęła
+okrzyknęła ochrypłym głosem => krzyknęła ochrypłym głosem
+# sparaj -> spusc: DeepL daje 'sparaj' (tryb rozkazujacy, 'Sparaj sie na mnie') zamiast 'spusc'; 'sparaj' nie istnieje w polszczyznie (korpus: 11 trafien, wszystkie w znaczeniu 'spusc sie'). Poprawne 'sparalizowany', 'sparafrazowal' itd. zostaja (silnik dopasowuje cale slowa)
+sparaj => spuść
+sparajcie => spuśćcie
+sparaliłeś => spuściłeś
+
+# Dopisane 2026-11-10
+# natrzel -> natarl, natrzela -> natarla (natrzec = 'natrzec', np. 'natarl nim cale cialo'): DeepL daje nieistniejace formy 'natrzel'/'natrzela' zamiast 'natarl'/'natarla' (korpus: po 13 trafien). Poprawne 'natrzec', 'natrzyj', 'natarl', 'natarla', 'natarczywy', 'natretny', 'natarcie' zostaja (silnik dopasowuje cale slowa). 'natrzymalem' (x17, 'natrzymalem ja olejkiem' = 'natarlem') NIE dopisane: do decyzji Darka
+natrzeł => natarł
+natrzeła => natarła
+
+# Dopisane 2026-11-10 (wieczor)
+# natrzymalem -> natarlem ('natrzymalem ja olejkiem' = 'natarlem'): ta sama usterka DeepL co 'natrzel'/'natrzela' w pierwszej osobie meskiej; nieistniejaca forma (korpus: 17 trafien). Zgoda Darka
+natrzymałem => natarłem
+# okrzyknal / okrzyknely -> krzyknal / krzyknely w OPISIE DIALOGU (po myslniku lub zamykajacym cudzyslowie), jak 'okrzyknela' (zgoda Darka). 'okrzyknac' w znaczeniu 'oglosic kims' ('okrzyknal go krolem') zostaje
+– okrzyknął => – krzyknął
+– okrzyknęły => – krzyknęły
+”, okrzyknął => ”, krzyknął
+
+# Dopisane 2026-11-13
+# zrumienic sie -> zarumienic sie (rumieniec) w pozostalych osobach i rodzajach: ta sama usterka DeepL co 'zrumienila sie' (zgloszenie Darka); korpus: zrumienilam 156, zrumienil 127, zrumienilem 121 itd. (razem ok. 600 form, w otoczeniu slow kuchennych tylko ok. 5). Reguly TYLKO z 'sie' (i 'zrumieniona jak burak'): 'zrumienic' jest poprawne w kuchni ('zrumienila cebule', 'zrumienil mieso', 'zrumieniona skorka') i takie uzycia zostaja. Znane ryzyko: 'chleb sie zrumienil' (kuchnia, rodzaj meski z 'sie') zostanie zmienione; w korpusie niemal nie wystepuje. Formy bez 'sie' i odwrocony szyk ('sie zrumienila') - do przegladu
+zrumieniłam się => zarumieniłam się
+zrumieniłem się => zarumieniłem się
+zrumienił się => zarumienił się
+zrumienili się => zarumienili się
+zrumieniły się => zarumieniły się
+zrumieniłaś się => zarumieniłaś się
+zrumieniłeś się => zarumieniłeś się
+zrumieniłabym się => zarumieniłabym się
+zrumieniłbym się => zarumieniłbym się
+zrumieniłaby się => zarumieniłaby się
+zrumieniłby się => zarumieniłby się
+zrumieniliśmy się => zarumieniliśmy się
+zrumieniłyśmy się => zarumieniłyśmy się
+zrumieniona jak burak => zarumieniona jak burak
+zrumieniony jak burak => zarumieniony jak burak
+
+# Dopisane 2026-11-15
+# pieszczac -> piescic: DeepL daje pieszczaliśmy/pieszczali/pieszczeli zamiast pieściliśmy/pieścili (zgloszenie Darka; korpus 2026-11-15: pieszczaliśmy 279, pieszczali 267, pieszczeli 194, pieszczeliśmy 43, pieszczać 17). Poprawne formy (pieszcząc, pieszczoty, pieszczotliwie, pieszczony, pieszczono, pieszczę, pieszcz) zostaja, bo silnik dopasowuje cale slowa
+pieszczaliśmy => pieściliśmy
+pieszczeliśmy => pieściliśmy
+pieszczaliście => pieściliście
+pieszczeliście => pieściliście
+pieszczali => pieścili
+pieszczeli => pieścili
+pieszczać => pieścić
+pieszczał => pieścił
+pieszczała => pieściła
+pieszczało => pieściło
+pieszczały => pieściły
+pieszczałem => pieściłem
+pieszczałam => pieściłam
+pieszczałeś => pieściłeś
+pieszczałaś => pieściłaś
+pieszczałyśmy => pieściłyśmy
+# zadliwie -> pozadliwie: brak przedrostka 'po' (zgloszenie Darka; korpus: zadliwie 16, pozostale po 1; wszystkie konteksty to 'pozadliwie')
+żądliwie => pożądliwie
+żądliwy => pożądliwy
+żądliwym => pożądliwym
+żądliwą => pożądliwą
+żądliwości => pożądliwości
+# odryslaly -> rysowaly: nieistniejacy czasownik 'odryslac' (zgloszenie Darka: 'sutki odryslaly sie pod cienkim materialem'; korpus: 1 trafienie); pozostale formy z analogii
+odryślał => rysował
+odryślała => rysowała
+odryślało => rysowało
+odryślały => rysowały
+odryślali => rysowali
+# w mnie -> we mnie: ZASADA OBOWIAZUJACA (decyzja Darka 2026-11-15), 999 trafien w korpusie. 'w w mnie' (15 trafien) najpierw sciagamy do 'we mnie' (podwojone 'w'), zeby nie wyszlo 'w we mnie'. Regula 'w w mnie' MUSI stac przed 'w mnie'
+w w mnie => we mnie
+w mnie => we mnie
+
+# Dopisane 2026-11-16
+# lizac: DeepL daje 'lizona/lizono/lizone' zamiast 'lizana/lizano/lizane' (zgloszenie Darka); 'lizon-' nie istnieje po polsku. Korpus 2026-11-16: 70 trafien (lizona 35, lizono 25, lizone 6, lizonej 2, lizona (biernik) 1, lizonego 1; w katalogach _4: 36); formy lizony/lizonym/lizonych/lizonymi/lizonemu/lizoni z analogii
+liżona => lizana
+liżono => lizano
+liżone => lizane
+liżonej => lizanej
+liżoną => lizaną
+liżonego => lizanego
+liżony => lizany
+liżonym => lizanym
+liżonych => lizanych
+liżonymi => lizanymi
+liżonemu => lizanemu
+liżoni => lizani
+
+# Dopisane 2026-11-19
+# wykrzyk -> okrzyk (rzeczownik): DeepL daje 'wykrzykiem' zamiast 'okrzykiem' ('nagłym wykrzykiem'); wszystkie formy odmiany wg decyzji Darka. 'wykrzyknik' i czasowniki 'wykrzyknęła/wykrzykuje' to inne wyrazy i zostają (reguly dopasowuja cale slowa)
+wykrzykiem => okrzykiem
+wykrzyku => okrzyku
+wykrzyk => okrzyk
+wykrzyki => okrzyki
+wykrzyków => okrzyków
+wykrzykom => okrzykom
+wykrzykami => okrzykami
+wykrzykach => okrzykach
+# zgryzl sie w jezyk -> ugryzl sie w jezyk (idiom 'ugryźć się w język'): tylko regula frazowa (wariant 1, decyzja Darka), bo 'zgryzł' w innych znaczeniach ('zgryzł orzech') jest poprawne i zostaje; korpus 2026-11-19: 2 trafienia ('zgryzlem/zgryzlam sie w jezyk')
+zgryzłem się w język => ugryzłem się w język
+zgryzłam się w język => ugryzłam się w język
+zgryzłeś się w język => ugryzłeś się w język
+zgryzłaś się w język => ugryzłaś się w język
+zgryzł się w język => ugryzł się w język
+zgryzła się w język => ugryzła się w język
+zgryzło się w język => ugryzło się w język
+zgryźliśmy się w język => ugryźliśmy się w język
+zgryźliście się w język => ugryźliście się w język
+zgryźli się w język => ugryźli się w język
+zgryzłyśmy się w język => ugryzłyśmy się w język
+zgryzłyście się w język => ugryzłyście się w język
+zgryzły się w język => ugryzły się w język
+# zacisnal policzki -> zacisnal posladki: 'clenched his cheeks' DeepL tlumaczy 'policzki' (twarz) zamiast 'posladki'; regula frazowa po czasowniku 'zacisnac/zaciskac' (zakres zatwierdzony przez Darka); formy z przymiotnikiem/przyslowkiem miedzy czasownikiem a 'policzki' ('zacisnela mocno policzki') oraz imieslow 'zacisniete policzki' NIE objete. Uwaga: 'policzki' moga byc legitymne (twarz) w czesci zdan; korpus 2026-11-19: ok. 410 trafien, w oknie +-120 znakow tylko 48 z lexika twarzy bez seksualnego
+zacisnął policzki => zacisnął pośladki
+zacisnęła policzki => zacisnęła pośladki
+zacisnęło policzki => zacisnęło pośladki
+zacisnęli policzki => zacisnęli pośladki
+zacisnęły policzki => zacisnęły pośladki
+zacisnąłem policzki => zacisnąłem pośladki
+zacisnęłam policzki => zacisnęłam pośladki
+zacisnąłeś policzki => zacisnąłeś pośladki
+zacisnęłaś policzki => zacisnęłaś pośladki
+zacisnęliśmy policzki => zacisnęliśmy pośladki
+zacisnęłyśmy policzki => zacisnęłyśmy pośladki
+zacisnęliście policzki => zacisnęliście pośladki
+zacisnęłyście policzki => zacisnęłyście pośladki
+zacisnąć policzki => zacisnąć pośladki
+zaciskał policzki => zaciskał pośladki
+zaciskała policzki => zaciskała pośladki
+zaciskało policzki => zaciskało pośladki
+zaciskali policzki => zaciskali pośladki
+zaciskały policzki => zaciskały pośladki
+zaciskałem policzki => zaciskałem pośladki
+zaciskałam policzki => zaciskałam pośladki
+zaciskałeś policzki => zaciskałeś pośladki
+zaciskałaś policzki => zaciskałaś pośladki
+zaciskaliśmy policzki => zaciskaliśmy pośladki
+zaciskałyśmy policzki => zaciskałyśmy pośladki
+zaciskać policzki => zaciskać pośladki
+zaciska policzki => zaciska pośladki
+zaciskam policzki => zaciskam pośladki
+zaciskasz policzki => zaciskasz pośladki
+zaciskają policzki => zaciskają pośladki
+zaciskamy policzki => zaciskamy pośladki
+zaciskacie policzki => zaciskacie pośladki
+zaciskając policzki => zaciskając pośladki
+zaciśnij policzki => zaciśnij pośladki
+zaciśnijcie policzki => zaciśnijcie pośladki
+# zmyslic sie -> zamyslic sie (zadumac sie): DeepL gubi przedrostek 'za-' ('Zmyslilam sie. Jakie bylo twoje pytanie?', zgloszenie Darka 2026-11-24). 'zmyslic' (wymyslic) nie wystepuje z 'sie', wiec reguly TYLKO z 'sie' sa bezpieczne; 'zmyslila historie', 'zmyslil wymowke' zostaja. Skan korpusu 9 940 tlumaczen (bez org): 'zmysl* sie' tylko 1 trafienie (to bledna forma). Odwrocony szyk ('sie zmyslil...': 6 trafien, nieoceniony) i formy bez 'sie' bez regul
+zmyśliłam się => zamyśliłam się
+zmyśliłem się => zamyśliłem się
+zmyśliła się => zamyśliła się
+zmyślił się => zamyślił się
+zmyśliło się => zamyśliło się
+zmyśliły się => zamyśliły się
+zmyślili się => zamyślili się
+zmyśliłaś się => zamyśliłaś się
+zmyśliłeś się => zamyśliłeś się
+zmyśliliśmy się => zamyśliliśmy się
+zmyśliłyśmy się => zamyśliłyśmy się
+zmyśliliście się => zamyśliliście się
+zmyśliłabym się => zamyśliłabym się
+zmyśliłbym się => zamyśliłbym się
+zmyśliłaby się => zamyśliłaby się
+zmyśliłby się => zamyśliłby się
+zmyślić się => zamyślić się
+
+# Fraza "do ktorej nigdy nie bede wygladac" (DeepL tlumaczy "look like" jako wygladac, ma byc "byc podobna"): zgloszone przez Darka 2026-11-29 (ChloeKendall Breast Intentions)
+# Reguly tylko z kotwica "do ktorej/ktorego/ktorych" (samo "nie bede wygladac" bywa poprawne, np. "nie bede wygladac dobrze"). Rodzaj: zenski ("podobna") dla bede/bedziesz/bedzie, "podobne" dla bedziemy/beda; forma meska wymaga osobnej decyzji.
+do której nigdy nie będę wyglądać => do której nigdy nie będę podobna
+do której nigdy nie będziesz wyglądać => do której nigdy nie będziesz podobna
+do której nigdy nie będzie wyglądać => do której nigdy nie będzie podobna
+do której nigdy nie będziemy wyglądać => do której nigdy nie będziemy podobne
+do której nigdy nie będą wyglądać => do której nigdy nie będą podobne
+do którego nigdy nie będę wyglądać => do którego nigdy nie będę podobna
+do którego nigdy nie będziesz wyglądać => do którego nigdy nie będziesz podobna
+do którego nigdy nie będzie wyglądać => do którego nigdy nie będzie podobna
+do których nigdy nie będę wyglądać => do których nigdy nie będę podobna
+do których nigdy nie będziesz wyglądać => do których nigdy nie będziesz podobna
+do której nie będę wyglądać => do której nie będę podobna
+do którego nie będę wyglądać => do którego nie będę podobna
+
+# Dopisane 2026-12-07
+# Czas przeszly, 3. os. l. mn. rodzaju meskoosobowego od "dyszec" (DeepL daje dyszelili zamiast dyszeli): zgloszone przez Darka ("Dyszelili w zgodzie" -> "Dyszeli w zgodzie"); formy z -smy/-scie dopisane z analogii (jak gryzili); formy z przedrostkami czekaja na skan korpusu
+dyszelili => dyszeli
+dyszeliliśmy => dyszeliśmy
+dyszeliliście => dyszeliście

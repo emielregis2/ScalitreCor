@@ -1,0 +1,3 @@
+-r requirements-diagnostyka.txt
+numpy
+numba

@@ -1,0 +1,3603 @@
+{
+  "format": 1,
+  "reguly": [
+    {
+      "id": "R0001",
+      "zle": "polizaj",
+      "dobrze": "poliż",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "SGJP zna ten zapis tylko jako nazwisko",
+      "legacy": true
+    },
+    {
+      "id": "R0002",
+      "zle": "polizajcie",
+      "dobrze": "poliżcie",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "SGJP zna ten zapis tylko jako nazwisko",
+      "legacy": true
+    },
+    {
+      "id": "R0003",
+      "zle": "wylizaj",
+      "dobrze": "wyliż",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0004",
+      "zle": "wylizajcie",
+      "dobrze": "wyliżcie",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0005",
+      "zle": "oblizaj",
+      "dobrze": "obliż",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0006",
+      "zle": "zlizaj",
+      "dobrze": "zliż",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0007",
+      "zle": "wytryskaj",
+      "dobrze": "wytryśnij",
+      "klasa": "D",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "niedokonane jest poprawne przy powtarzaniu, np. „keep …ing”",
+      "legacy": true
+    },
+    {
+      "id": "R0008",
+      "zle": "wytryskajcie",
+      "dobrze": "wytryśnijcie",
+      "klasa": "D",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "niedokonane jest poprawne przy powtarzaniu, np. „keep …ing”",
+      "legacy": true
+    },
+    {
+      "id": "R0009",
+      "zle": "gryzili",
+      "dobrze": "gryźli",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0010",
+      "zle": "gryziliśmy",
+      "dobrze": "gryźliśmy",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0011",
+      "zle": "gryziliście",
+      "dobrze": "gryźliście",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0012",
+      "zle": "wylizuj",
+      "dobrze": "wyliż",
+      "klasa": "D",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "niedokonane jest poprawne przy powtarzaniu, np. „keep …ing”",
+      "legacy": true
+    },
+    {
+      "id": "R0013",
+      "zle": "wylizujcie",
+      "dobrze": "wyliżcie",
+      "klasa": "D",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "niedokonane jest poprawne przy powtarzaniu, np. „keep …ing”",
+      "legacy": true
+    },
+    {
+      "id": "R0014",
+      "zle": "wytryskuj",
+      "dobrze": "wytryśnij",
+      "klasa": "D",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "niedokonane jest poprawne przy powtarzaniu, np. „keep …ing”",
+      "legacy": true
+    },
+    {
+      "id": "R0015",
+      "zle": "wytryskujcie",
+      "dobrze": "wytryśnijcie",
+      "klasa": "D",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "niedokonane jest poprawne przy powtarzaniu, np. „keep …ing”",
+      "legacy": true
+    },
+    {
+      "id": "R0016",
+      "zle": "pieszczili",
+      "dobrze": "pieścili",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0017",
+      "zle": "pieszcziliśmy",
+      "dobrze": "pieściliśmy",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0018",
+      "zle": "pieszcziliście",
+      "dobrze": "pieściliście",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0019",
+      "zle": "ścisnij",
+      "dobrze": "ściśnij",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0020",
+      "zle": "ścisnijcie",
+      "dobrze": "ściśnijcie",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0021",
+      "zle": "dorosnij",
+      "dobrze": "dorośnij",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0022",
+      "zle": "dorosnijcie",
+      "dobrze": "dorośnijcie",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0023",
+      "zle": "rozpnij",
+      "dobrze": "rozepnij",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0024",
+      "zle": "rozpnijcie",
+      "dobrze": "rozepnijcie",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0025",
+      "zle": "gryzij",
+      "dobrze": "gryź",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0026",
+      "zle": "gryzijcie",
+      "dobrze": "gryźcie",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0027",
+      "zle": "ssaj",
+      "dobrze": "ssij",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0028",
+      "zle": "ssajcie",
+      "dobrze": "ssijcie",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0029",
+      "zle": "zacisnij",
+      "dobrze": "zaciśnij",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0030",
+      "zle": "zacisnijcie",
+      "dobrze": "zaciśnijcie",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0031",
+      "zle": "mamusiowa",
+      "dobrze": "mamusi",
+      "klasa": "E",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "potoczny przymiotnik; zamiana jest decyzją użytkownika",
+      "legacy": true
+    },
+    {
+      "id": "R0032",
+      "zle": "mamusiowej",
+      "dobrze": "mamusi",
+      "klasa": "E",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "potoczny przymiotnik; zamiana jest decyzją użytkownika",
+      "legacy": true
+    },
+    {
+      "id": "R0033",
+      "zle": "mamusiową",
+      "dobrze": "mamusi",
+      "klasa": "E",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "potoczny przymiotnik; zamiana jest decyzją użytkownika",
+      "legacy": true
+    },
+    {
+      "id": "R0034",
+      "zle": "mamusiowych",
+      "dobrze": "mamusi",
+      "klasa": "E",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "potoczny przymiotnik; zamiana jest decyzją użytkownika",
+      "legacy": true
+    },
+    {
+      "id": "R0035",
+      "zle": "figówek",
+      "dobrze": "fig",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "SGJP zna formę; potrzebne potwierdzenie sensu",
+      "legacy": true
+    },
+    {
+      "id": "R0036",
+      "zle": "figówki",
+      "dobrze": "figi",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "SGJP zna formę; potrzebne potwierdzenie sensu",
+      "legacy": true
+    },
+    {
+      "id": "R0037",
+      "zle": "usadownimy",
+      "dobrze": "usadowimy",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0038",
+      "zle": "mucholapka",
+      "dobrze": "muchołapka",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0039",
+      "zle": "mucho łapka",
+      "dobrze": "muchołapka",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "rozbity wyraz",
+      "legacy": true
+    },
+    {
+      "id": "R0040",
+      "zle": "się rzadzić",
+      "dobrze": "być rzadsze",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zamiana zmienia część mowy i strukturę zdania",
+      "legacy": true
+    },
+    {
+      "id": "R0041",
+      "zle": "rzadzić",
+      "dobrze": "rzadsze",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zamiana zmienia część mowy i strukturę zdania",
+      "legacy": true
+    },
+    {
+      "id": "R0042",
+      "zle": "wirowa mu",
+      "dobrze": "wiruje mu",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "przymiotnik albo błędna forma czasownika",
+      "legacy": true
+    },
+    {
+      "id": "R0043",
+      "zle": "wirowa wokół",
+      "dobrze": "wiruje wokół",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "przymiotnik albo błędna forma czasownika",
+      "legacy": true
+    },
+    {
+      "id": "R0044",
+      "zle": "pożądaje",
+      "dobrze": "pożąda",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0045",
+      "zle": "pożądac",
+      "dobrze": "pożądać",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0046",
+      "zle": "czarna, gęsta krzakowata łonówka była mokra",
+      "dobrze": "czarne, gęste krzakowate łono było mokre",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0047",
+      "zle": "swoją ogoloną łonówkę",
+      "dobrze": "swoje ogolone łono",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0048",
+      "zle": "swoją wygoloną łonówkę",
+      "dobrze": "swoje wygolone łono",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0049",
+      "zle": "ogoloną łonówkę",
+      "dobrze": "ogolone łono",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0050",
+      "zle": "wygoloną łonówkę",
+      "dobrze": "wygolone łono",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0051",
+      "zle": "owłosioną łonówkę",
+      "dobrze": "owłosione łono",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0052",
+      "zle": "nagą łonówkę",
+      "dobrze": "nagie łono",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0053",
+      "zle": "gotową łonówkę",
+      "dobrze": "gotowe łono",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0054",
+      "zle": "wygolona łonówka",
+      "dobrze": "wygolone łono",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0055",
+      "zle": "wygoloną, owłosioną łonę",
+      "dobrze": "wygolone, owłosione łono",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0056",
+      "zle": "wygoloną łonę",
+      "dobrze": "wygolone łono",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0057",
+      "zle": "mokrą łonę",
+      "dobrze": "mokre łono",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0058",
+      "zle": "moją łonę",
+      "dobrze": "moje łono",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0059",
+      "zle": "łonówki uderzającej",
+      "dobrze": "łona uderzającego",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0060",
+      "zle": "łonówkę",
+      "dobrze": "łono",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0061",
+      "zle": "łonówki",
+      "dobrze": "łona",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0062",
+      "zle": "łonówka",
+      "dobrze": "łono",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0063",
+      "zle": "łonę",
+      "dobrze": "łono",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0064",
+      "zle": "kielochy",
+      "dobrze": "majtki",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "SGJP zna jako nazwisko, możliwe też potoczne „kieliszek”; jedno trafienie w korpusie",
+      "legacy": true
+    },
+    {
+      "id": "R0065",
+      "zle": "kielochów",
+      "dobrze": "majtek",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "SGJP zna jako nazwisko, możliwe też potoczne „kieliszek”; jedno trafienie w korpusie",
+      "legacy": true
+    },
+    {
+      "id": "R0066",
+      "zle": "kielochom",
+      "dobrze": "majtkom",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "SGJP zna jako nazwisko, możliwe też potoczne „kieliszek”; jedno trafienie w korpusie",
+      "legacy": true
+    },
+    {
+      "id": "R0067",
+      "zle": "kielochami",
+      "dobrze": "majtkami",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "SGJP zna jako nazwisko, możliwe też potoczne „kieliszek”; jedno trafienie w korpusie",
+      "legacy": true
+    },
+    {
+      "id": "R0068",
+      "zle": "kielochach",
+      "dobrze": "majtkach",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "SGJP zna jako nazwisko, możliwe też potoczne „kieliszek”; jedno trafienie w korpusie",
+      "legacy": true
+    },
+    {
+      "id": "R0069",
+      "zle": "rozkroszyć",
+      "dobrze": "rozkraczyć",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0070",
+      "zle": "rozkroszył",
+      "dobrze": "rozkraczył",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0071",
+      "zle": "rozkroszyła",
+      "dobrze": "rozkraczyła",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0072",
+      "zle": "rozkroszyło",
+      "dobrze": "rozkraczyło",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0073",
+      "zle": "rozkroszyli",
+      "dobrze": "rozkraczyli",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0074",
+      "zle": "rozkroszyły",
+      "dobrze": "rozkraczyły",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0075",
+      "zle": "rozkroszyłem",
+      "dobrze": "rozkraczyłem",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0076",
+      "zle": "rozkroszyłam",
+      "dobrze": "rozkraczyłam",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0077",
+      "zle": "rozkroszyłeś",
+      "dobrze": "rozkraczyłeś",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0078",
+      "zle": "rozkroszyłaś",
+      "dobrze": "rozkraczyłaś",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0079",
+      "zle": "rozkroszyliśmy",
+      "dobrze": "rozkraczyliśmy",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0080",
+      "zle": "rozkroszyłyśmy",
+      "dobrze": "rozkraczyłyśmy",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0081",
+      "zle": "rozkroszyliście",
+      "dobrze": "rozkraczyliście",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0082",
+      "zle": "rozkroszyłyście",
+      "dobrze": "rozkraczyłyście",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0083",
+      "zle": "rozkroszę",
+      "dobrze": "rozkraczę",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0084",
+      "zle": "rozkroszysz",
+      "dobrze": "rozkraczysz",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0085",
+      "zle": "rozkroszy",
+      "dobrze": "rozkraczy",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0086",
+      "zle": "rozkroszymy",
+      "dobrze": "rozkraczymy",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0087",
+      "zle": "rozkroszycie",
+      "dobrze": "rozkraczycie",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0088",
+      "zle": "rozkroszą",
+      "dobrze": "rozkraczą",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0089",
+      "zle": "rozkrosz",
+      "dobrze": "rozkracz",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0090",
+      "zle": "rozkroszcie",
+      "dobrze": "rozkraczcie",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0091",
+      "zle": "rozkroszając",
+      "dobrze": "rozkraczając",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0092",
+      "zle": "rozkroszywszy",
+      "dobrze": "rozkraczywszy",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0093",
+      "zle": "rozkroszony",
+      "dobrze": "rozkraczony",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0094",
+      "zle": "rozkroszona",
+      "dobrze": "rozkraczona",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0095",
+      "zle": "rozkroszone",
+      "dobrze": "rozkraczone",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0096",
+      "zle": "rozkroszeni",
+      "dobrze": "rozkraczeni",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0097",
+      "zle": "rozkroszonego",
+      "dobrze": "rozkraczonego",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0098",
+      "zle": "rozkroszonej",
+      "dobrze": "rozkraczonej",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0099",
+      "zle": "rozkroszonym",
+      "dobrze": "rozkraczonym",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0100",
+      "zle": "rozkroszoną",
+      "dobrze": "rozkraczoną",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0101",
+      "zle": "rozkroszonych",
+      "dobrze": "rozkraczonych",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0102",
+      "zle": "rozkroszonymi",
+      "dobrze": "rozkraczonymi",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0103",
+      "zle": "piwonożny",
+      "dobrze": "piwny",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "jedno trafienie w korpusie, resztę odmiany dopisano z analogii",
+      "legacy": true
+    },
+    {
+      "id": "R0104",
+      "zle": "piwonożna",
+      "dobrze": "piwna",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "jedno trafienie w korpusie, resztę odmiany dopisano z analogii",
+      "legacy": true
+    },
+    {
+      "id": "R0105",
+      "zle": "piwonożne",
+      "dobrze": "piwne",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "jedno trafienie w korpusie, resztę odmiany dopisano z analogii",
+      "legacy": true
+    },
+    {
+      "id": "R0106",
+      "zle": "piwonożni",
+      "dobrze": "piwni",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "jedno trafienie w korpusie, resztę odmiany dopisano z analogii",
+      "legacy": true
+    },
+    {
+      "id": "R0107",
+      "zle": "piwonożnego",
+      "dobrze": "piwnego",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "jedno trafienie w korpusie, resztę odmiany dopisano z analogii",
+      "legacy": true
+    },
+    {
+      "id": "R0108",
+      "zle": "piwonożnej",
+      "dobrze": "piwnej",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "jedno trafienie w korpusie, resztę odmiany dopisano z analogii",
+      "legacy": true
+    },
+    {
+      "id": "R0109",
+      "zle": "piwonożnemu",
+      "dobrze": "piwnemu",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "jedno trafienie w korpusie, resztę odmiany dopisano z analogii",
+      "legacy": true
+    },
+    {
+      "id": "R0110",
+      "zle": "piwonożnym",
+      "dobrze": "piwnym",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "jedno trafienie w korpusie, resztę odmiany dopisano z analogii",
+      "legacy": true
+    },
+    {
+      "id": "R0111",
+      "zle": "piwonożną",
+      "dobrze": "piwną",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "jedno trafienie w korpusie, resztę odmiany dopisano z analogii",
+      "legacy": true
+    },
+    {
+      "id": "R0112",
+      "zle": "piwonożnych",
+      "dobrze": "piwnych",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "jedno trafienie w korpusie, resztę odmiany dopisano z analogii",
+      "legacy": true
+    },
+    {
+      "id": "R0113",
+      "zle": "piwonożnymi",
+      "dobrze": "piwnymi",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "jedno trafienie w korpusie, resztę odmiany dopisano z analogii",
+      "legacy": true
+    },
+    {
+      "id": "R0114",
+      "zle": "masażować",
+      "dobrze": "masować",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0115",
+      "zle": "masażowałem",
+      "dobrze": "masowałem",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0116",
+      "zle": "masażowałam",
+      "dobrze": "masowałam",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0117",
+      "zle": "masażowałeś",
+      "dobrze": "masowałeś",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0118",
+      "zle": "masażowałaś",
+      "dobrze": "masowałaś",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0119",
+      "zle": "masażował",
+      "dobrze": "masował",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0120",
+      "zle": "masażowała",
+      "dobrze": "masowała",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0121",
+      "zle": "masażowało",
+      "dobrze": "masowało",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0122",
+      "zle": "masażowaliśmy",
+      "dobrze": "masowaliśmy",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0123",
+      "zle": "masażowałyśmy",
+      "dobrze": "masowałyśmy",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0124",
+      "zle": "masażowaliście",
+      "dobrze": "masowaliście",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0125",
+      "zle": "masażowałyście",
+      "dobrze": "masowałyście",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0126",
+      "zle": "masażowali",
+      "dobrze": "masowali",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0127",
+      "zle": "masażowały",
+      "dobrze": "masowały",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0128",
+      "zle": "masażowałbym",
+      "dobrze": "masowałbym",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0129",
+      "zle": "masażowałabym",
+      "dobrze": "masowałabym",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0130",
+      "zle": "masażowałby",
+      "dobrze": "masowałby",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0131",
+      "zle": "masażowałaby",
+      "dobrze": "masowałaby",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0132",
+      "zle": "masażowaliby",
+      "dobrze": "masowaliby",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0133",
+      "zle": "masażowałyby",
+      "dobrze": "masowałyby",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0134",
+      "zle": "masażuję",
+      "dobrze": "masuję",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0135",
+      "zle": "masażujesz",
+      "dobrze": "masujesz",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0136",
+      "zle": "masażuje",
+      "dobrze": "masuje",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0137",
+      "zle": "masażujemy",
+      "dobrze": "masujemy",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0138",
+      "zle": "masażujecie",
+      "dobrze": "masujecie",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0139",
+      "zle": "masażują",
+      "dobrze": "masują",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0140",
+      "zle": "masażując",
+      "dobrze": "masując",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0141",
+      "zle": "masażuj",
+      "dobrze": "masuj",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0142",
+      "zle": "masażujcie",
+      "dobrze": "masujcie",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0143",
+      "zle": "masażowanie",
+      "dobrze": "masowanie",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0144",
+      "zle": "masażowany",
+      "dobrze": "masowany",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0145",
+      "zle": "masażowana",
+      "dobrze": "masowana",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0146",
+      "zle": "masażowane",
+      "dobrze": "masowane",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0147",
+      "zle": "masażowani",
+      "dobrze": "masowani",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0148",
+      "zle": "masażowanego",
+      "dobrze": "masowanego",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0149",
+      "zle": "masażowanej",
+      "dobrze": "masowanej",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0150",
+      "zle": "masażowanym",
+      "dobrze": "masowanym",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0151",
+      "zle": "masażowaną",
+      "dobrze": "masowaną",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0152",
+      "zle": "masażowanych",
+      "dobrze": "masowanych",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0153",
+      "zle": "masażowanymi",
+      "dobrze": "masowanymi",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0154",
+      "zle": "tatowym samochodem",
+      "dobrze": "samochodem taty",
+      "klasa": "E",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "potoczny przymiotnik; zamiana dotyczy narracji neutralnej",
+      "legacy": true
+    },
+    {
+      "id": "R0155",
+      "zle": "tatowego jeepa",
+      "dobrze": "jeepa taty",
+      "klasa": "E",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "potoczny przymiotnik; zamiana dotyczy narracji neutralnej",
+      "legacy": true
+    },
+    {
+      "id": "R0156",
+      "zle": "tatowym biurku",
+      "dobrze": "biurku taty",
+      "klasa": "E",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "potoczny przymiotnik; zamiana dotyczy narracji neutralnej",
+      "legacy": true
+    },
+    {
+      "id": "R0157",
+      "zle": "tatowe graty",
+      "dobrze": "graty taty",
+      "klasa": "E",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "potoczny przymiotnik; zamiana dotyczy narracji neutralnej",
+      "legacy": true
+    },
+    {
+      "id": "R0158",
+      "zle": "piastującymi",
+      "dobrze": "pieszczącymi",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "piastować jest poprawne; sprawdź EN",
+      "legacy": true
+    },
+    {
+      "id": "R0159",
+      "zle": "wijali",
+      "dobrze": "wili",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0160",
+      "zle": "wijaliśmy",
+      "dobrze": "wiliśmy",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0161",
+      "zle": "wijaliście",
+      "dobrze": "wiliście",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0162",
+      "zle": "wijał",
+      "dobrze": "wił",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0163",
+      "zle": "wijała",
+      "dobrze": "wiła",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0164",
+      "zle": "wijało",
+      "dobrze": "wiło",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0165",
+      "zle": "wijały",
+      "dobrze": "wiły",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0166",
+      "zle": "wijałam",
+      "dobrze": "wiłam",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0167",
+      "zle": "wijałem",
+      "dobrze": "wiłem",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0168",
+      "zle": "wijałeś",
+      "dobrze": "wiłeś",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0169",
+      "zle": "wijałaś",
+      "dobrze": "wiłaś",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0170",
+      "zle": "wijałyśmy",
+      "dobrze": "wiłyśmy",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0171",
+      "zle": "wijałyście",
+      "dobrze": "wiłyście",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0172",
+      "zle": "wijeł",
+      "dobrze": "wił",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0173",
+      "zle": "wijeła",
+      "dobrze": "wiła",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0174",
+      "zle": "wijeło",
+      "dobrze": "wiło",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0175",
+      "zle": "wijeły",
+      "dobrze": "wiły",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0176",
+      "zle": "wijełam",
+      "dobrze": "wiłam",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0177",
+      "zle": "wijełem",
+      "dobrze": "wiłem",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0178",
+      "zle": "wijam",
+      "dobrze": "wiję",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0179",
+      "zle": "wijasz",
+      "dobrze": "wijesz",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0180",
+      "zle": "zrumieniła się",
+      "dobrze": "zarumieniła się",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zrumienić się jest poprawne o potrawach",
+      "legacy": true
+    },
+    {
+      "id": "R0181",
+      "zle": "narząd, który gęstniał",
+      "dobrze": "narząd, który nabrzmiewał",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od podmiotu i od znaczenia thicken",
+      "legacy": true
+    },
+    {
+      "id": "R0182",
+      "zle": "narząd gęstniał",
+      "dobrze": "narząd nabrzmiewał",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od podmiotu i od znaczenia thicken",
+      "legacy": true
+    },
+    {
+      "id": "R0183",
+      "zle": "kutas, który gęstniał",
+      "dobrze": "kutas, który nabrzmiewał",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od podmiotu i od znaczenia thicken",
+      "legacy": true
+    },
+    {
+      "id": "R0184",
+      "zle": "kutas gęstniał",
+      "dobrze": "kutas nabrzmiewał",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od podmiotu i od znaczenia thicken",
+      "legacy": true
+    },
+    {
+      "id": "R0185",
+      "zle": "penis, który gęstniał",
+      "dobrze": "penis, który nabrzmiewał",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od podmiotu i od znaczenia thicken",
+      "legacy": true
+    },
+    {
+      "id": "R0186",
+      "zle": "penis gęstniał",
+      "dobrze": "penis nabrzmiewał",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od podmiotu i od znaczenia thicken",
+      "legacy": true
+    },
+    {
+      "id": "R0187",
+      "zle": "członek, który gęstniał",
+      "dobrze": "członek, który nabrzmiewał",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od podmiotu i od znaczenia thicken",
+      "legacy": true
+    },
+    {
+      "id": "R0188",
+      "zle": "członek gęstniał",
+      "dobrze": "członek nabrzmiewał",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od podmiotu i od znaczenia thicken",
+      "legacy": true
+    },
+    {
+      "id": "R0189",
+      "zle": "fiut, który gęstniał",
+      "dobrze": "fiut, który nabrzmiewał",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od podmiotu i od znaczenia thicken",
+      "legacy": true
+    },
+    {
+      "id": "R0190",
+      "zle": "fiut gęstniał",
+      "dobrze": "fiut nabrzmiewał",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od podmiotu i od znaczenia thicken",
+      "legacy": true
+    },
+    {
+      "id": "R0191",
+      "zle": "trzon, który gęstniał",
+      "dobrze": "trzon, który nabrzmiewał",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od podmiotu i od znaczenia thicken",
+      "legacy": true
+    },
+    {
+      "id": "R0192",
+      "zle": "trzon gęstniał",
+      "dobrze": "trzon nabrzmiewał",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od podmiotu i od znaczenia thicken",
+      "legacy": true
+    },
+    {
+      "id": "R0193",
+      "zle": "narząd, który gęstnieje",
+      "dobrze": "narząd, który nabrzmiewa",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od podmiotu i od znaczenia thicken",
+      "legacy": true
+    },
+    {
+      "id": "R0194",
+      "zle": "narząd gęstnieje",
+      "dobrze": "narząd nabrzmiewa",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od podmiotu i od znaczenia thicken",
+      "legacy": true
+    },
+    {
+      "id": "R0195",
+      "zle": "kutas, który gęstnieje",
+      "dobrze": "kutas, który nabrzmiewa",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od podmiotu i od znaczenia thicken",
+      "legacy": true
+    },
+    {
+      "id": "R0196",
+      "zle": "kutas gęstnieje",
+      "dobrze": "kutas nabrzmiewa",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od podmiotu i od znaczenia thicken",
+      "legacy": true
+    },
+    {
+      "id": "R0197",
+      "zle": "penis, który gęstnieje",
+      "dobrze": "penis, który nabrzmiewa",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od podmiotu i od znaczenia thicken",
+      "legacy": true
+    },
+    {
+      "id": "R0198",
+      "zle": "penis gęstnieje",
+      "dobrze": "penis nabrzmiewa",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od podmiotu i od znaczenia thicken",
+      "legacy": true
+    },
+    {
+      "id": "R0199",
+      "zle": "członek, który gęstnieje",
+      "dobrze": "członek, który nabrzmiewa",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od podmiotu i od znaczenia thicken",
+      "legacy": true
+    },
+    {
+      "id": "R0200",
+      "zle": "członek gęstnieje",
+      "dobrze": "członek nabrzmiewa",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od podmiotu i od znaczenia thicken",
+      "legacy": true
+    },
+    {
+      "id": "R0201",
+      "zle": "fiut, który gęstnieje",
+      "dobrze": "fiut, który nabrzmiewa",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od podmiotu i od znaczenia thicken",
+      "legacy": true
+    },
+    {
+      "id": "R0202",
+      "zle": "fiut gęstnieje",
+      "dobrze": "fiut nabrzmiewa",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od podmiotu i od znaczenia thicken",
+      "legacy": true
+    },
+    {
+      "id": "R0203",
+      "zle": "trzon, który gęstnieje",
+      "dobrze": "trzon, który nabrzmiewa",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od podmiotu i od znaczenia thicken",
+      "legacy": true
+    },
+    {
+      "id": "R0204",
+      "zle": "trzon gęstnieje",
+      "dobrze": "trzon nabrzmiewa",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od podmiotu i od znaczenia thicken",
+      "legacy": true
+    },
+    {
+      "id": "R0205",
+      "zle": "– okrzyknęła",
+      "dobrze": "– krzyknęła",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od łączliwości: okrzyknąć kogoś kimś",
+      "legacy": true
+    },
+    {
+      "id": "R0206",
+      "zle": "”, okrzyknęła",
+      "dobrze": "”, krzyknęła",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od łączliwości: okrzyknąć kogoś kimś",
+      "legacy": true
+    },
+    {
+      "id": "R0207",
+      "zle": "okrzyknęła ochrypłym głosem",
+      "dobrze": "krzyknęła ochrypłym głosem",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od łączliwości: okrzyknąć kogoś kimś",
+      "legacy": true
+    },
+    {
+      "id": "R0208",
+      "zle": "sparaj",
+      "dobrze": "spuść",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "naprawa zmienia leksem; potwierdź czasownik w EN",
+      "legacy": true
+    },
+    {
+      "id": "R0209",
+      "zle": "sparajcie",
+      "dobrze": "spuśćcie",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "naprawa zmienia leksem; potwierdź czasownik w EN",
+      "legacy": true
+    },
+    {
+      "id": "R0210",
+      "zle": "sparaliłeś",
+      "dobrze": "spuściłeś",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "naprawa zmienia leksem; potwierdź czasownik w EN",
+      "legacy": true
+    },
+    {
+      "id": "R0211",
+      "zle": "natrzeł",
+      "dobrze": "natarł",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0212",
+      "zle": "natrzeła",
+      "dobrze": "natarła",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0213",
+      "zle": "natrzymałem",
+      "dobrze": "natarłem",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "naprawa zmienia leksem; potwierdź czasownik w EN",
+      "legacy": true
+    },
+    {
+      "id": "R0214",
+      "zle": "– okrzyknął",
+      "dobrze": "– krzyknął",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od łączliwości: okrzyknąć kogoś kimś",
+      "legacy": true
+    },
+    {
+      "id": "R0215",
+      "zle": "– okrzyknęły",
+      "dobrze": "– krzyknęły",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od łączliwości: okrzyknąć kogoś kimś",
+      "legacy": true
+    },
+    {
+      "id": "R0216",
+      "zle": "”, okrzyknął",
+      "dobrze": "”, krzyknął",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zależy od łączliwości: okrzyknąć kogoś kimś",
+      "legacy": true
+    },
+    {
+      "id": "R0217",
+      "zle": "zrumieniłam się",
+      "dobrze": "zarumieniłam się",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zrumienić się jest poprawne o potrawach",
+      "legacy": true
+    },
+    {
+      "id": "R0218",
+      "zle": "zrumieniłem się",
+      "dobrze": "zarumieniłem się",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zrumienić się jest poprawne o potrawach",
+      "legacy": true
+    },
+    {
+      "id": "R0219",
+      "zle": "zrumienił się",
+      "dobrze": "zarumienił się",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zrumienić się jest poprawne o potrawach",
+      "legacy": true
+    },
+    {
+      "id": "R0220",
+      "zle": "zrumienili się",
+      "dobrze": "zarumienili się",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zrumienić się jest poprawne o potrawach",
+      "legacy": true
+    },
+    {
+      "id": "R0221",
+      "zle": "zrumieniły się",
+      "dobrze": "zarumieniły się",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zrumienić się jest poprawne o potrawach",
+      "legacy": true
+    },
+    {
+      "id": "R0222",
+      "zle": "zrumieniłaś się",
+      "dobrze": "zarumieniłaś się",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zrumienić się jest poprawne o potrawach",
+      "legacy": true
+    },
+    {
+      "id": "R0223",
+      "zle": "zrumieniłeś się",
+      "dobrze": "zarumieniłeś się",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zrumienić się jest poprawne o potrawach",
+      "legacy": true
+    },
+    {
+      "id": "R0224",
+      "zle": "zrumieniłabym się",
+      "dobrze": "zarumieniłabym się",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zrumienić się jest poprawne o potrawach",
+      "legacy": true
+    },
+    {
+      "id": "R0225",
+      "zle": "zrumieniłbym się",
+      "dobrze": "zarumieniłbym się",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zrumienić się jest poprawne o potrawach",
+      "legacy": true
+    },
+    {
+      "id": "R0226",
+      "zle": "zrumieniłaby się",
+      "dobrze": "zarumieniłaby się",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zrumienić się jest poprawne o potrawach",
+      "legacy": true
+    },
+    {
+      "id": "R0227",
+      "zle": "zrumieniłby się",
+      "dobrze": "zarumieniłby się",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zrumienić się jest poprawne o potrawach",
+      "legacy": true
+    },
+    {
+      "id": "R0228",
+      "zle": "zrumieniliśmy się",
+      "dobrze": "zarumieniliśmy się",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zrumienić się jest poprawne o potrawach",
+      "legacy": true
+    },
+    {
+      "id": "R0229",
+      "zle": "zrumieniłyśmy się",
+      "dobrze": "zarumieniłyśmy się",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zrumienić się jest poprawne o potrawach",
+      "legacy": true
+    },
+    {
+      "id": "R0230",
+      "zle": "zrumieniona jak burak",
+      "dobrze": "zarumieniona jak burak",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zrumienić się jest poprawne o potrawach",
+      "legacy": true
+    },
+    {
+      "id": "R0231",
+      "zle": "zrumieniony jak burak",
+      "dobrze": "zarumieniony jak burak",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "zrumienić się jest poprawne o potrawach",
+      "legacy": true
+    },
+    {
+      "id": "R0232",
+      "zle": "pieszczaliśmy",
+      "dobrze": "pieściliśmy",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0233",
+      "zle": "pieszczeliśmy",
+      "dobrze": "pieściliśmy",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0234",
+      "zle": "pieszczaliście",
+      "dobrze": "pieściliście",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0235",
+      "zle": "pieszczeliście",
+      "dobrze": "pieściliście",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0236",
+      "zle": "pieszczali",
+      "dobrze": "pieścili",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0237",
+      "zle": "pieszczeli",
+      "dobrze": "pieścili",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0238",
+      "zle": "pieszczać",
+      "dobrze": "pieścić",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0239",
+      "zle": "pieszczał",
+      "dobrze": "pieścił",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0240",
+      "zle": "pieszczała",
+      "dobrze": "pieściła",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0241",
+      "zle": "pieszczało",
+      "dobrze": "pieściło",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0242",
+      "zle": "pieszczały",
+      "dobrze": "pieściły",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0243",
+      "zle": "pieszczałem",
+      "dobrze": "pieściłem",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0244",
+      "zle": "pieszczałam",
+      "dobrze": "pieściłam",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0245",
+      "zle": "pieszczałeś",
+      "dobrze": "pieściłeś",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0246",
+      "zle": "pieszczałaś",
+      "dobrze": "pieściłaś",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0247",
+      "zle": "pieszczałyśmy",
+      "dobrze": "pieściłyśmy",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0248",
+      "zle": "żądliwie",
+      "dobrze": "pożądliwie",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "wyraz istnieje; sprawdź sens „stinging” albo „lustful”",
+      "legacy": true
+    },
+    {
+      "id": "R0249",
+      "zle": "żądliwy",
+      "dobrze": "pożądliwy",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "wyraz istnieje; sprawdź sens „stinging” albo „lustful”",
+      "legacy": true
+    },
+    {
+      "id": "R0250",
+      "zle": "żądliwym",
+      "dobrze": "pożądliwym",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "wyraz istnieje; sprawdź sens „stinging” albo „lustful”",
+      "legacy": true
+    },
+    {
+      "id": "R0251",
+      "zle": "żądliwą",
+      "dobrze": "pożądliwą",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "wyraz istnieje; sprawdź sens „stinging” albo „lustful”",
+      "legacy": true
+    },
+    {
+      "id": "R0252",
+      "zle": "żądliwości",
+      "dobrze": "pożądliwości",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "wyraz istnieje; sprawdź sens „stinging” albo „lustful”",
+      "legacy": true
+    },
+    {
+      "id": "R0253",
+      "zle": "odryślał",
+      "dobrze": "rysował",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "jedno trafienie w korpusie, resztę odmiany dopisano z analogii",
+      "legacy": true
+    },
+    {
+      "id": "R0254",
+      "zle": "odryślała",
+      "dobrze": "rysowała",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "jedno trafienie w korpusie, resztę odmiany dopisano z analogii",
+      "legacy": true
+    },
+    {
+      "id": "R0255",
+      "zle": "odryślało",
+      "dobrze": "rysowało",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "jedno trafienie w korpusie, resztę odmiany dopisano z analogii",
+      "legacy": true
+    },
+    {
+      "id": "R0256",
+      "zle": "odryślały",
+      "dobrze": "rysowały",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "jedno trafienie w korpusie, resztę odmiany dopisano z analogii",
+      "legacy": true
+    },
+    {
+      "id": "R0257",
+      "zle": "odryślali",
+      "dobrze": "rysowali",
+      "klasa": "F",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "jedno trafienie w korpusie, resztę odmiany dopisano z analogii",
+      "legacy": true
+    },
+    {
+      "id": "R0258",
+      "zle": "w w mnie",
+      "dobrze": "we mnie",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0259",
+      "zle": "w mnie",
+      "dobrze": "we mnie",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0260",
+      "zle": "liżona",
+      "dobrze": "lizana",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0261",
+      "zle": "liżono",
+      "dobrze": "lizano",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0262",
+      "zle": "liżone",
+      "dobrze": "lizane",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0263",
+      "zle": "liżonej",
+      "dobrze": "lizanej",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0264",
+      "zle": "liżoną",
+      "dobrze": "lizaną",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0265",
+      "zle": "liżonego",
+      "dobrze": "lizanego",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0266",
+      "zle": "liżony",
+      "dobrze": "lizany",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0267",
+      "zle": "liżonym",
+      "dobrze": "lizanym",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0268",
+      "zle": "liżonych",
+      "dobrze": "lizanych",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0269",
+      "zle": "liżonymi",
+      "dobrze": "lizanymi",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0270",
+      "zle": "liżonemu",
+      "dobrze": "lizanemu",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0271",
+      "zle": "liżoni",
+      "dobrze": "lizani",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0272",
+      "zle": "wykrzykiem",
+      "dobrze": "okrzykiem",
+      "klasa": "E",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "wyraz istnieje; wybór „okrzyk” jest decyzją użytkownika",
+      "legacy": true
+    },
+    {
+      "id": "R0273",
+      "zle": "wykrzyku",
+      "dobrze": "okrzyku",
+      "klasa": "E",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "wyraz istnieje; wybór „okrzyk” jest decyzją użytkownika",
+      "legacy": true
+    },
+    {
+      "id": "R0274",
+      "zle": "wykrzyk",
+      "dobrze": "okrzyk",
+      "klasa": "E",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "wyraz istnieje; wybór „okrzyk” jest decyzją użytkownika",
+      "legacy": true
+    },
+    {
+      "id": "R0275",
+      "zle": "wykrzyki",
+      "dobrze": "okrzyki",
+      "klasa": "E",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "wyraz istnieje; wybór „okrzyk” jest decyzją użytkownika",
+      "legacy": true
+    },
+    {
+      "id": "R0276",
+      "zle": "wykrzyków",
+      "dobrze": "okrzyków",
+      "klasa": "E",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "wyraz istnieje; wybór „okrzyk” jest decyzją użytkownika",
+      "legacy": true
+    },
+    {
+      "id": "R0277",
+      "zle": "wykrzykom",
+      "dobrze": "okrzykom",
+      "klasa": "E",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "wyraz istnieje; wybór „okrzyk” jest decyzją użytkownika",
+      "legacy": true
+    },
+    {
+      "id": "R0278",
+      "zle": "wykrzykami",
+      "dobrze": "okrzykami",
+      "klasa": "E",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "wyraz istnieje; wybór „okrzyk” jest decyzją użytkownika",
+      "legacy": true
+    },
+    {
+      "id": "R0279",
+      "zle": "wykrzykach",
+      "dobrze": "okrzykach",
+      "klasa": "E",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "wyraz istnieje; wybór „okrzyk” jest decyzją użytkownika",
+      "legacy": true
+    },
+    {
+      "id": "R0280",
+      "zle": "zgryzłem się w język",
+      "dobrze": "ugryzłem się w język",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0281",
+      "zle": "zgryzłam się w język",
+      "dobrze": "ugryzłam się w język",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0282",
+      "zle": "zgryzłeś się w język",
+      "dobrze": "ugryzłeś się w język",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0283",
+      "zle": "zgryzłaś się w język",
+      "dobrze": "ugryzłaś się w język",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0284",
+      "zle": "zgryzł się w język",
+      "dobrze": "ugryzł się w język",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0285",
+      "zle": "zgryzła się w język",
+      "dobrze": "ugryzła się w język",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0286",
+      "zle": "zgryzło się w język",
+      "dobrze": "ugryzło się w język",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0287",
+      "zle": "zgryźliśmy się w język",
+      "dobrze": "ugryźliśmy się w język",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0288",
+      "zle": "zgryźliście się w język",
+      "dobrze": "ugryźliście się w język",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0289",
+      "zle": "zgryźli się w język",
+      "dobrze": "ugryźli się w język",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0290",
+      "zle": "zgryzłyśmy się w język",
+      "dobrze": "ugryzłyśmy się w język",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0291",
+      "zle": "zgryzłyście się w język",
+      "dobrze": "ugryzłyście się w język",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0292",
+      "zle": "zgryzły się w język",
+      "dobrze": "ugryzły się w język",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0293",
+      "zle": "zacisnął policzki",
+      "dobrze": "zacisnął pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0294",
+      "zle": "zacisnęła policzki",
+      "dobrze": "zacisnęła pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0295",
+      "zle": "zacisnęło policzki",
+      "dobrze": "zacisnęło pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0296",
+      "zle": "zacisnęli policzki",
+      "dobrze": "zacisnęli pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0297",
+      "zle": "zacisnęły policzki",
+      "dobrze": "zacisnęły pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0298",
+      "zle": "zacisnąłem policzki",
+      "dobrze": "zacisnąłem pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0299",
+      "zle": "zacisnęłam policzki",
+      "dobrze": "zacisnęłam pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0300",
+      "zle": "zacisnąłeś policzki",
+      "dobrze": "zacisnąłeś pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0301",
+      "zle": "zacisnęłaś policzki",
+      "dobrze": "zacisnęłaś pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0302",
+      "zle": "zacisnęliśmy policzki",
+      "dobrze": "zacisnęliśmy pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0303",
+      "zle": "zacisnęłyśmy policzki",
+      "dobrze": "zacisnęłyśmy pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0304",
+      "zle": "zacisnęliście policzki",
+      "dobrze": "zacisnęliście pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0305",
+      "zle": "zacisnęłyście policzki",
+      "dobrze": "zacisnęłyście pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0306",
+      "zle": "zacisnąć policzki",
+      "dobrze": "zacisnąć pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0307",
+      "zle": "zaciskał policzki",
+      "dobrze": "zaciskał pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0308",
+      "zle": "zaciskała policzki",
+      "dobrze": "zaciskała pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0309",
+      "zle": "zaciskało policzki",
+      "dobrze": "zaciskało pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0310",
+      "zle": "zaciskali policzki",
+      "dobrze": "zaciskali pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0311",
+      "zle": "zaciskały policzki",
+      "dobrze": "zaciskały pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0312",
+      "zle": "zaciskałem policzki",
+      "dobrze": "zaciskałem pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0313",
+      "zle": "zaciskałam policzki",
+      "dobrze": "zaciskałam pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0314",
+      "zle": "zaciskałeś policzki",
+      "dobrze": "zaciskałeś pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0315",
+      "zle": "zaciskałaś policzki",
+      "dobrze": "zaciskałaś pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0316",
+      "zle": "zaciskaliśmy policzki",
+      "dobrze": "zaciskaliśmy pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0317",
+      "zle": "zaciskałyśmy policzki",
+      "dobrze": "zaciskałyśmy pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0318",
+      "zle": "zaciskać policzki",
+      "dobrze": "zaciskać pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0319",
+      "zle": "zaciska policzki",
+      "dobrze": "zaciska pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0320",
+      "zle": "zaciskam policzki",
+      "dobrze": "zaciskam pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0321",
+      "zle": "zaciskasz policzki",
+      "dobrze": "zaciskasz pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0322",
+      "zle": "zaciskają policzki",
+      "dobrze": "zaciskają pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0323",
+      "zle": "zaciskamy policzki",
+      "dobrze": "zaciskamy pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0324",
+      "zle": "zaciskacie policzki",
+      "dobrze": "zaciskacie pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0325",
+      "zle": "zaciskając policzki",
+      "dobrze": "zaciskając pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0326",
+      "zle": "zaciśnij policzki",
+      "dobrze": "zaciśnij pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0327",
+      "zle": "zaciśnijcie policzki",
+      "dobrze": "zaciśnijcie pośladki",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "cheeks = policzki albo pośladki",
+      "legacy": true
+    },
+    {
+      "id": "R0328",
+      "zle": "zmyśliłam się",
+      "dobrze": "zamyśliłam się",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0329",
+      "zle": "zmyśliłem się",
+      "dobrze": "zamyśliłem się",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0330",
+      "zle": "zmyśliła się",
+      "dobrze": "zamyśliła się",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0331",
+      "zle": "zmyślił się",
+      "dobrze": "zamyślił się",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0332",
+      "zle": "zmyśliło się",
+      "dobrze": "zamyśliło się",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "możliwe użycie w znaczeniu wymyślenia",
+      "legacy": true
+    },
+    {
+      "id": "R0333",
+      "zle": "zmyśliły się",
+      "dobrze": "zamyśliły się",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0334",
+      "zle": "zmyślili się",
+      "dobrze": "zamyślili się",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0335",
+      "zle": "zmyśliłaś się",
+      "dobrze": "zamyśliłaś się",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0336",
+      "zle": "zmyśliłeś się",
+      "dobrze": "zamyśliłeś się",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0337",
+      "zle": "zmyśliliśmy się",
+      "dobrze": "zamyśliliśmy się",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0338",
+      "zle": "zmyśliłyśmy się",
+      "dobrze": "zamyśliłyśmy się",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0339",
+      "zle": "zmyśliliście się",
+      "dobrze": "zamyśliliście się",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0340",
+      "zle": "zmyśliłabym się",
+      "dobrze": "zamyśliłabym się",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0341",
+      "zle": "zmyśliłbym się",
+      "dobrze": "zamyśliłbym się",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0342",
+      "zle": "zmyśliłaby się",
+      "dobrze": "zamyśliłaby się",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0343",
+      "zle": "zmyśliłby się",
+      "dobrze": "zamyśliłby się",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0344",
+      "zle": "zmyślić się",
+      "dobrze": "zamyślić się",
+      "klasa": "B",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "możliwe użycie w znaczeniu wymyślenia",
+      "legacy": true
+    },
+    {
+      "id": "R0345",
+      "zle": "do której nigdy nie będę wyglądać",
+      "dobrze": "do której nigdy nie będę podobna",
+      "klasa": "C",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "podobna/podobny zależy od płci i liczby podmiotu",
+      "legacy": true
+    },
+    {
+      "id": "R0346",
+      "zle": "do której nigdy nie będziesz wyglądać",
+      "dobrze": "do której nigdy nie będziesz podobna",
+      "klasa": "C",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "podobna/podobny zależy od płci i liczby podmiotu",
+      "legacy": true
+    },
+    {
+      "id": "R0347",
+      "zle": "do której nigdy nie będzie wyglądać",
+      "dobrze": "do której nigdy nie będzie podobna",
+      "klasa": "C",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "podobna/podobny zależy od płci i liczby podmiotu",
+      "legacy": true
+    },
+    {
+      "id": "R0348",
+      "zle": "do której nigdy nie będziemy wyglądać",
+      "dobrze": "do której nigdy nie będziemy podobne",
+      "klasa": "C",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "podobna/podobny zależy od płci i liczby podmiotu",
+      "legacy": true
+    },
+    {
+      "id": "R0349",
+      "zle": "do której nigdy nie będą wyglądać",
+      "dobrze": "do której nigdy nie będą podobne",
+      "klasa": "C",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "podobna/podobny zależy od płci i liczby podmiotu",
+      "legacy": true
+    },
+    {
+      "id": "R0350",
+      "zle": "do którego nigdy nie będę wyglądać",
+      "dobrze": "do którego nigdy nie będę podobna",
+      "klasa": "C",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "podobna/podobny zależy od płci i liczby podmiotu",
+      "legacy": true
+    },
+    {
+      "id": "R0351",
+      "zle": "do którego nigdy nie będziesz wyglądać",
+      "dobrze": "do którego nigdy nie będziesz podobna",
+      "klasa": "C",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "podobna/podobny zależy od płci i liczby podmiotu",
+      "legacy": true
+    },
+    {
+      "id": "R0352",
+      "zle": "do którego nigdy nie będzie wyglądać",
+      "dobrze": "do którego nigdy nie będzie podobna",
+      "klasa": "C",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "podobna/podobny zależy od płci i liczby podmiotu",
+      "legacy": true
+    },
+    {
+      "id": "R0353",
+      "zle": "do których nigdy nie będę wyglądać",
+      "dobrze": "do których nigdy nie będę podobna",
+      "klasa": "C",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "podobna/podobny zależy od płci i liczby podmiotu",
+      "legacy": true
+    },
+    {
+      "id": "R0354",
+      "zle": "do których nigdy nie będziesz wyglądać",
+      "dobrze": "do których nigdy nie będziesz podobna",
+      "klasa": "C",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "podobna/podobny zależy od płci i liczby podmiotu",
+      "legacy": true
+    },
+    {
+      "id": "R0355",
+      "zle": "do której nie będę wyglądać",
+      "dobrze": "do której nie będę podobna",
+      "klasa": "C",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "podobna/podobny zależy od płci i liczby podmiotu",
+      "legacy": true
+    },
+    {
+      "id": "R0356",
+      "zle": "do którego nie będę wyglądać",
+      "dobrze": "do którego nie będę podobna",
+      "klasa": "C",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "podobna/podobny zależy od płci i liczby podmiotu",
+      "legacy": true
+    },
+    {
+      "id": "R0357",
+      "zle": "dyszelili",
+      "dobrze": "dyszeli",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0358",
+      "zle": "dyszeliliśmy",
+      "dobrze": "dyszeliśmy",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    },
+    {
+      "id": "R0359",
+      "zle": "dyszeliliście",
+      "dobrze": "dyszeliście",
+      "klasa": "A",
+      "tryb": "auto",
+      "aktywna": true,
+      "uwaga": "forma lub połączenie nie ma poprawnego odczytania w polszczyźnie ogólnej",
+      "legacy": true
+    }
+  ],
+  "historia": [
+    {
+      "data": "2026-12-25T18:11:09+01:00",
+      "operacja": "import",
+      "liczba": 359,
+      "uwaga": "Klasyfikacja robocza Perplexity; zachowano tryb 359 reguł."
+    }
+  ]
+}
