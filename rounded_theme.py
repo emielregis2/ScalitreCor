@@ -68,7 +68,7 @@ def use_rounded_theme(root, style, p, dark):
     def element(kind,fill,radius,outline=None,states=(),surface=None):
         if kind=="Rounded.card":
             tile=(192,96)
-        elif "Primary" in kind or "Split" in kind or "Success" in kind:
+        elif "Primary" in kind or "Split" in kind or "Success" in kind or "Error" in kind:
             tile=(96,12)
         elif "Window" in kind or "Close" in kind:
             tile=(12,3)
@@ -87,6 +87,8 @@ def use_rounded_theme(root, style, p, dark):
         ("Split.TButton",p["split"],p["split_hover"],p["bg"]),
         ("Success.TButton","#207b43","#298e51",p["bg"]),
         ("Card.Success.TButton","#207b43","#298e51",p["field"]),
+        ("Error.TButton","#b53a38","#ca4947",p["bg"]),
+        ("Card.Error.TButton","#b53a38","#ca4947",p["field"]),
         ("Window.TButton",p["header"],p["hover"],p["header"]),
         ("Close.TButton",p["header"],"#c42b1c",p["header"]),
     ):

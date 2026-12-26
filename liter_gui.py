@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent
 SCAL = ROOT / "litert" / "scripts"
 ROZDZIEL = ROOT / "litert-rozdziel" / "scripts"
 DICT = ROOT / "litert-rozdziel" / "poprawki_deepl.txt"
-VERSION = "2026.12.26.3-pre"
+VERSION = "2026.12.26.4-pre"
 WORKFLOW = ROZDZIEL / "przebieg_gui.py"
 DIAGNOSTYKA = ROOT / "diagnostyka" / "diagnostyka_lokalna.py"
 KOREKTA = ROOT / "korekta_llm.py"
@@ -34,6 +34,19 @@ sys.dont_write_bytecode = True
 
 # Only these deliberately reserved, timestamped technical names are auto-removed.
 ARTIFACT = re.compile(r"^_Scalitre_(?:log|widok|kopia|kopia_nadpisania|slownik)_\d{8}-\d{6}-\d{6}\.(?:log|zip|bak)$",re.I)
+
+def stage_button_result(rc,stats):
+    """Report the actual outcome, not the presence of informational warnings."""
+    stage=Path(stats["script"])
+    if stage.name=="scal.py":
+        return "scal_btn","Card.Success.TButton" if rc==0 else "Card.Error.TButton"
+    if stage==WORKFLOW and ("--rozdziel" in stats["args"] or "--wczytaj" in stats["args"]):
+        return "sep_btn","Card.Success.TButton" if rc==0 and stats.get("verified") else "Card.Error.TButton"
+    if stage==KOREKTA:
+        ok=rc==0 and stats.get("llm_complete") and not stats.get("llm_summary",{}).get("publication_failed")
+        return "llm_btn","Success.TButton" if ok else "Error.TButton"
+    return None
+
 
 def artifact_path(folder, kind, stamp, suffix):
     return Path(folder).resolve(strict=True) / f"_Scalitre_{kind}_{stamp}.{suffix}"
@@ -430,8 +443,8 @@ class App:
         style.configure("TButton", background=p["bg"], foreground=p["text"], bordercolor=p["border"], borderwidth=0, font=("Segoe UI", 10), padding=(12, 8))
         style.map("TButton", background=[("disabled", p["bg"]), ("active", p["bg"])],
                   foreground=[("disabled", p["disabled_text"])])
-        p.update(success="#207b43",success_hover="#298e51")
-        for name, color, hover in (("Primary.TButton","accent","accent_hover"),("Split.TButton","split","split_hover"),("Success.TButton","success","success_hover")):
+        p.update(success="#207b43",success_hover="#298e51",error="#b53a38",error_hover="#ca4947")
+        for name, color, hover in (("Primary.TButton","accent","accent_hover"),("Split.TButton","split","split_hover"),("Success.TButton","success","success_hover"),("Error.TButton","error","error_hover")):
             style.configure(name, background=p["bg"], foreground="#ffffff", bordercolor=p[color],
                             font=("Segoe UI", 12, "bold"), padding=(16, 9))
             style.map(name, background=[("disabled",p["bg"]),("active",p["bg"])],
@@ -440,6 +453,8 @@ class App:
         style.map("Card.Primary.TButton",background=[("disabled",p["field"]),("active",p["field"])])
         style.configure("Card.Success.TButton",background=p["field"])
         style.map("Card.Success.TButton",background=[("disabled",p["field"]),("active",p["field"])])
+        style.configure("Card.Error.TButton",background=p["field"])
+        style.map("Card.Error.TButton",background=[("disabled",p["field"]),("active",p["field"])])
         style.configure("Window.TButton", background=p["header"], foreground=p["text"],
                         font=("Segoe UI", 13), padding=(7, 3), borderwidth=0)
         style.map("Window.TButton", background=[("active", p["header"])])
@@ -879,14 +894,11 @@ class App:
                     self.update_llm_button()
                     try:same_folder=self.selected_folder()==Path(stats["folder"])
                     except (OSError,ValueError):same_folder=False
-                    if same_folder and rc==0 and not self.warning_lines:
-                        stage=Path(stats["script"])
-                        if rc==0 and stage.name=="scal.py":
-                            self.scal_btn.configure(style="Card.Success.TButton")
-                        if rc==0 and stage==WORKFLOW and ("--rozdziel" in stats["args"] or "--wczytaj" in stats["args"]) and stats["verified"]:
-                            self.sep_btn.configure(style="Card.Success.TButton")
-                        if stage==KOREKTA and stats.get("llm_complete") and not stats.get("llm_summary",{}).get("publication_failed"):
-                            self.llm_btn.configure(style="Success.TButton")
+                    if same_folder:
+                        outcome=stage_button_result(rc,stats)
+                        if outcome:
+                            button,sty=outcome
+                            getattr(self,button).configure(style=sty)
                     if self.pending_llm is not None:
                         folder,model,limit=self.pending_llm
                         self.pending_llm=None

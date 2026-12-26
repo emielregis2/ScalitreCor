@@ -8,6 +8,18 @@ def run(script, folder, *args):
     print(p.stdout, p.stderr)
     assert p.returncode == 0, (script, p.returncode)
 
+# Informational warnings must never turn a verified completion into a failure.
+for stage,args,button in ((g.SCAL/"scal.py",[],"scal_btn"),(g.WORKFLOW,["--rozdziel"],"sep_btn"),(g.WORKFLOW,["--wczytaj"],"sep_btn"),(g.KOREKTA,[],"llm_btn")):
+    stats={"script":str(stage),"args":args,"verified":True,"llm_complete":True,"warnings":["informational warning"]}
+    prefix="" if button=="llm_btn" else "Card."
+    assert g.stage_button_result(0,stats)==(button,prefix+"Success.TButton")
+    for rc in (1,2):
+        assert g.stage_button_result(rc,stats)==(button,prefix+"Error.TButton")
+assert g.stage_button_result(0,{"script":str(g.WORKFLOW),"args":["--rozdziel"],"verified":False})==("sep_btn","Card.Error.TButton")
+assert g.stage_button_result(0,{"script":str(g.KOREKTA),"args":[],"llm_complete":True,"llm_summary":{"publication_failed":1}})==("llm_btn","Error.TButton")
+assert g.stage_button_result(0,{"script":str(g.DIAGNOSTYKA),"args":[]}) is None
+print("STAGE_COLOR_TEST_OK")
+
 with tempfile.TemporaryDirectory(prefix="liter_gui_test_") as tmp:
     t = Path(tmp)
     d = t / "TEST"

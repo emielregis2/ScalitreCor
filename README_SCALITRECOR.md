@@ -28,3 +28,6 @@ Jedna wersja na wszystkie komputery. W tle sprawdza lokalne API LM Studio na 127
 
 ## 2026.12.26.3-pre
 Raporty: org/raport_diagnostyczny.json i org/raport_korekty_llm.json. Korekta aktualizuje jeden raport stanu, zachowuje zgodnosc ze starymi raportami w katalogu glownym. Nieudana publikacja moze byc wznowiona. W zwyklym trybie tylko zweryfikowane zmiany zastepuja plik PL w katalogu glownym; kopia DeepL w tech, oryginal EN w org, CORE jako lokalna kopia kontrolna. Tryb --audit nie podmienia PL. Przyciski operacji zmieniaja kolor po zakonczeniu; zmiana katalogu resetuje kolory.
+
+## 2026.12.26.4-pre
+Zielony przycisk oznacza zweryfikowany sukces (kod 0), takze z ostrzezeniami informacyjnymi. Czerwony oznacza niepowodzenie lub wynik niepelny. Niebieski oznacza niewykonana operacje; zmiana katalogu resetuje kolory.
