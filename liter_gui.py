@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent
 SCAL = ROOT / "litert" / "scripts"
 ROZDZIEL = ROOT / "litert-rozdziel" / "scripts"
 DICT = ROOT / "litert-rozdziel" / "poprawki_deepl.txt"
-VERSION = "2026.12.26.4-pre"
+VERSION = "2026.12.26.5-pre"
 WORKFLOW = ROZDZIEL / "przebieg_gui.py"
 DIAGNOSTYKA = ROOT / "diagnostyka" / "diagnostyka_lokalna.py"
 KOREKTA = ROOT / "korekta_llm.py"
@@ -642,7 +642,7 @@ class App:
             p,r=latest_retry(folder,hashlib.sha256(raw).hexdigest())
             work=retry_candidates(r)
             if not work:
-                self.dialogs.showinfo("Pon\u00f3w nieudane","Brak zada\u0144 do ponowienia w ostatnim raporcie.")
+                self.dialogs.showinfo("Pon\u00f3w nieudane","Brak zada\u0144 do ponowienia w ostatnim raporcie. Zadania po ostatniej nieudanej pr\u00f3bie pozostaj\u0105 bez zmian.")
                 return
             note=f"Dokumenty do ponowienia: {len(work)}.\n\nTylko nieudane zadania i dokumenty z b\u0142\u0119dem kodowania przed korekt\u0105. Orygina\u0142y EN i kopia DeepL pozostan\u0105 bez zmian. Udana korekta zaktualizuje PL. Je\u015bli poprzedni CORE wymaga uzupe\u0142nienia, powstanie jego nowa wersja kontrolna.\n\nKontynuowa\u0107?"
             if self.dialogs.askyesno("Pon\u00f3w nieudane",note):

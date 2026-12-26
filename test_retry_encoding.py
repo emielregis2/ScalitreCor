@@ -67,4 +67,20 @@ class Test(unittest.TestCase):
         x=K.result_summary([{'status':'SKIPPED','reason':'ENCODING_INVALID'},{'status':'RETRY','failed_tasks':1,'failed_details':[{'line':2,'code':'OUTPUT_TRUNCATED'}]}])
         self.assertEqual((x['blocked'],x['failed']),(1,1))
         self.assertIn('OUTPUT_TRUNCATED',x['reasons'])
+    def test_final_format_failure_stops_retry_and_keeps_translation(self):
+        with tempfile.TemporaryDirectory() as t:
+            p=Path(t);d,a,b=create_doc(p,'A');setup_report(p,[d],[{'file':'A pl.txt','status':'RETRY','failed_details':[{'line':2,'code':'MULTIPLE_JSON_VALUES'}]}])
+            calls=[]
+            def engine(items):
+                calls.extend(x['id'] for x in items if x['aktywny'])
+                return {x['id']:x['pl'] for x in items},[],[{'id':'2','powod':'Invalid response','terminal':True}],{}
+            self.assertEqual(K.run(p,'fake',retry_only=True,engine=engine,publish=True),2)
+            self.assertEqual(calls,['2'])
+            r=get_report(p);self.assertEqual(r['summary']['terminal'],1);self.assertEqual(r['summary']['retry_docs'],0)
+            self.assertEqual(r['documents'][0]['status'],'RETRY_EXHAUSTED')
+            self.assertEqual(K.run(p,'fake',retry_only=True,engine=engine,publish=True),2)
+            self.assertEqual(K.run(p,'fake',engine=engine,publish=True),2)
+            self.assertEqual(calls,['2']);self.assertEqual((p/'A pl.txt').read_bytes(),b);self.assertEqual((p/'A.txt').read_bytes(),a)
+            self.assertFalse(list((p/'core').glob('*.txt')))
+            self.assertEqual(get_report(p)['summary']['terminal'],1)
 if __name__=='__main__':unittest.main(verbosity=2)

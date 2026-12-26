@@ -31,3 +31,6 @@ Raporty: org/raport_diagnostyczny.json i org/raport_korekty_llm.json. Korekta ak
 
 ## 2026.12.26.4-pre
 Zielony przycisk oznacza zweryfikowany sukces (kod 0), takze z ostrzezeniami informacyjnymi. Czerwony oznacza niepowodzenie lub wynik niepelny. Niebieski oznacza niewykonana operacje; zmiana katalogu resetuje kolory.
+
+## 2026.12.26.5-pre
+Ponowienie LLM: pojedyncze fragmenty, jeden rygorystyczny odczyt tablicy JSON na fragment, niezaleznie od zwyklej korekty. Po bledzie formatu zachowujemy PL, zapisujemy przyczyne i nie kwalifikujemy tego zadania do dalszego ponawiania w tej samej diagnostyce. Walidator 2.4 bez zmian.

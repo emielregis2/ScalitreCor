@@ -54,7 +54,41 @@ def proponuj_szybko(k,model,paczka,e,idx,limit):
         a,b=proponuj_szybko(k,model,paczka[:h],e,idx,limit),proponuj_szybko(k,model,paczka[h:],e,idx,limit)
         return a[0]+b[0],a[1]+b[1]
 
-def koryguj(k, e, model, sedziowie, watki=4, slow=250, limit=1200, prog=15.0, plec=None, postep=False, slowa_dokumentu=None, paczka_sedzi=4, kontrola=False, tylko_dowod=True):
+def proponuj_ostatnia(k,model,paczka,e,idx,limit):
+    """One flagged segment, one final proposal call, strictly one JSON array."""
+    if len(paczka)!=1:raise ValueError("Final retry requires one segment")
+    item=paczka[0];i=idx[item["id"]]
+    pub=lambda x:{key:x[key] for key in ("id","en","pl","context_type") if key in x}
+    x=pub(item)
+    hints=sorted(set(sygnaly(item["pl"]))|set(item.get("sygnal",[])))
+    if hints:x["sygnal"]=hints[:4]
+    proof=dowody_widoczne(item)
+    if proof:x["dowody"]=proof
+    d={"kontekst_przed":[pub(y) for y in e[max(0,i-1):i]],"do_korekty":[x],"kontekst_po":[pub(y) for y in e[i+1:i+2]]}
+    system=KOREKTA+(DOWODY_OPIS if proof else "")
+    system+=("\nOSTATNIA PROBA FORMATU: Obslugujesz dokladnie jeden fragment do_korekty. "
+             "Wypisz jedna kompletna tablice JSON i zakoncz odpowiedz natychmiast po zamykajacym ]. "
+             "Bez drugiej tablicy, bez komentarza, bez Markdown, bez powtarzania odpowiedzi. "
+             "Kazdy wpis ma dokladnie 4 napisy [id,old,new,typ] i id jedynego fragmentu. "
+             "Jesli nie masz pewnej poprawki, odpowiedz tylko [].")
+    try:
+        raw=k.pytaj(model,system,d,limit)
+        try:r=z_json(raw,False)
+        except ValueError:
+            # Classify multiple JSON values using the frozen parser, but never
+            # accept a response which failed the strict parse.
+            z_json(raw,True)
+            raise
+        if not raw.lstrip().startswith("[") or not isinstance(r,list):raise ValueError("to nie jest tablica")
+        if any(not isinstance(c,list) or len(c)!=4 or not all(isinstance(v,str) for v in c) or c[0]!=item["id"] for c in r):
+            raise ValueError("Invalid proposal format")
+        return r,[]
+    except (ValueError,KeyError,TypeError) as exc:
+        with k.blok:k.stat["zly_format"]+=1
+        return [],[{"id":item["id"],"powod":str(exc),"terminal":True}]
+
+
+def koryguj(k, e, model, sedziowie, watki=4, slow=250, limit=1200, prog=15.0, plec=None, postep=False, slowa_dokumentu=None, paczka_sedzi=4, kontrola=False, tylko_dowod=True, ostatnia_proba=False):
     """e: lista {"id","en","pl","aktywny"}. Zwraca teksty, dziennik decyzji i podsumowanie.
     slowa_dokumentu: liczba słów całego PL, gdy e zawiera tylko wskazane linie; od niej liczy się hamulec.
     Element może mieć pole dowody: [{"typ", "pl": [fragmenty], "en": [fragmenty], "oczekiwane": {}}]. Widzi je korektor, a sędzia nie."""
@@ -63,10 +97,11 @@ def koryguj(k, e, model, sedziowie, watki=4, slow=250, limit=1200, prog=15.0, pl
     dowody = [m.group(0) for x in e for m in JA_PLEC.finditer(x["en"])][:12]
     if not tylko_dowod:
         raise ValueError("Fast mode requires verifiable evidence")
-    paczki = plan_paczek(e, slow)
+    paczki = [[x] for batch in plan_paczek(e,slow) for x in batch] if ostatnia_proba else plan_paczek(e, slow)
+    if ostatnia_proba:watki=1;paczka_sedzi=1
     licz = collections.Counter()
     def zad(p):
-        r = proponuj_szybko(k, model, p, e, idx, limit)
+        r = (proponuj_ostatnia if ostatnia_proba else proponuj_szybko)(k, model, p, e, idx, limit)
         if postep:
             with k.blok:
                 licz["p"] += 1

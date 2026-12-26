@@ -172,12 +172,13 @@ def retry_candidates(report):
         name=row.get("file")
         if not isinstance(name,str) or not name:continue
         status=row.get("status")
-        failed={x["line"] for x in row.get("failed_details",[]) if isinstance(x,dict) and type(x.get("line")) is int and x["line"]>0}
+        terminal={x["line"] for x in row.get("failed_details",[]) if isinstance(x,dict) and x.get("terminal") and type(x.get("line")) is int and x["line"]>0}
+        failed={x["line"] for x in row.get("failed_details",[]) if isinstance(x,dict) and type(x.get("line")) is int and x["line"]>0}-terminal
         if row.get("publication") in ("PREPARED","FAILED"):
             result[name.casefold()]=(row,failed or None)
         elif status in ("ERROR","WAITING_LLM") and row.get("task_lines") and not row.get("output"):
             # No CORE was published: the entire previously selected transaction failed.
-            lines={x for x in row["task_lines"] if type(x) is int and x>0}
+            lines={x for x in row["task_lines"] if type(x) is int and x>0}-terminal
             if lines:result[name.casefold()]=(row,lines)
         elif status in ("RETRY","REVIEW","ERROR","WAITING_LLM") and failed:
             result[name.casefold()]=(row,failed)
@@ -198,6 +199,7 @@ def result_summary(rows):
             "existing":sum(x.get("status")=="EXISTS" for x in rows),
             "blocked":sum(x.get("status") in ("SKIPPED","ERROR","WAITING_LLM") for x in rows),
             "failed":sum(x.get("failed_tasks",0) for x in rows),
+            "terminal":sum(bool(d.get("terminal")) for x in rows for d in x.get("failed_details",[])),
             "pending":sum(x.get("propozycje_odlozone",0) for x in rows),
             "published":sum(x.get("publication")=="PUBLISHED" for x in rows),"publication_failed":sum(x.get("publication") in ("FAILED","PREPARED") for x in rows),"retry_docs":len(retry_candidates({"documents":rows})),"reasons":dict(reasons)}
 
@@ -210,6 +212,7 @@ def polish_summary(stats):
             "OTHER_FORMAT_ERROR":"inny błąd formatu","RESIDUAL_TASKS_NOT_PUBLISHED":"oczekuje na LLM",
             "RETRY_BASE_MISMATCH":"zmieniony CORE lub pozycja zadania","RETRY_LINE_UNAVAILABLE":"brak pozycji zadania"}
     text=f"CORE: {stats['core']} | Poprawki: {stats['changes']} | Bez zadań: {stats['no_tasks']} | Gotowe wcześniej: {stats['existing']} | Wstrzymane: {stats['blocked']} | Nieudane zadania: {stats['failed']} | Propozycje: {stats['pending']}."
+    if stats.get("terminal"):text+=f" Pozostawiono bez zmian po ostatniej probie: {stats['terminal']} zadan."
     if stats.get("published"):text+=f" Zaktualizowano tlumaczenia: {stats['published']}."
     if stats.get("publication_failed"):text+=f" Nieudana publikacja: {stats['publication_failed']}."
     if stats["reasons"]:text+=" Przyczyny: "+", ".join(f"{labels.get(k,k)}: {v}" for k,v in sorted(stats["reasons"].items()))+"."
@@ -356,7 +359,8 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
         print(f"PONOWIENIE: {len(retry)} dokumentow z raportu {retry_report.name}",flush=True)
     core=folder/"core"
     if (core.exists() or core.is_symlink()) and (not core.is_dir() or not plain(core)):raise ValueError("Invalid core folder")
-    results=[];stamp=datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    results=[r for r in previous_rows if any(d.get("terminal") for d in r.get("failed_details",[]))] if retry_only and not retry else []
+    stamp=datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     report_dir=R.org(folder,create=not plan_only)
     output_report=report_dir/R.CORRECTION
     if output_report.exists() and not R.known(output_report,"ScalitreCor.KOREKTA"):raise ValueError("Unknown correction report")
@@ -424,6 +428,8 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
             row["reason"]="DIAGNOSTIC_HOLD";results.append(row);continue
         try:
             old_row=previous_by_name.get(str(row["file"]).casefold(),{})
+            if not retry_only and any(x.get("terminal") for x in old_row.get("failed_details",[])) and old_row.get("publication") not in ("PREPARED","FAILED"):
+                results.append(old_row);continue
             if old_row.get("publication") in ("PREPARED","FAILED"):
                 results.append(old_row);continue
             en,pl,a,b=read_document(folder,d,old_row)
@@ -513,7 +519,7 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
         print("LLM SUMMARY: "+json.dumps(result_summary(results),ensure_ascii=True),flush=True)
         print("PODSUMOWANIE: "+polish_summary(result_summary(results)),flush=True)
         print(f"LLM COMPLETE: no new documents. Report: {output_report.name}",flush=True)
-        return 2 if any(x["status"]=="SKIPPED" or x.get("publication") in ("FAILED","PREPARED") for x in results) else 0
+        return 2 if any(x["status"] in ("SKIPPED","ERROR","REVIEW","RETRY","RETRY_EXHAUSTED","WAITING_LLM") or x.get("publication") in ("FAILED","PREPARED") for x in results) else 0
     real_engine=engine is None
     if real_engine and not python_only and any(x[7] for x in verified):
         from korekta import autonom, szybka
@@ -529,7 +535,7 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
             if not plain(journal_path) or (journal_path.exists() and not journal_path.is_file()):raise ValueError("Invalid local LLM journal")
         client=autonom.Klient("http://127.0.0.1:1234",dziennik=journal_path)
         def engine(items,document_words):
-            return szybka.koryguj(client,items,model,[model],watki=watki,postep=f"Dokument {i}/{len(verified)}",slowa_dokumentu=document_words,tylko_dowod=True)
+            return szybka.koryguj(client,items,model,[model],watki=watki,postep=f"Dokument {i}/{len(verified)}",slowa_dokumentu=document_words,tylko_dowod=True,ostatnia_proba=retry_only)
     core.mkdir(exist_ok=True)
     save_report()
     for i,(d,en,pl,a,b,es,ps,jobs,skipped,pyedits) in enumerate(verified,1):
@@ -585,7 +591,7 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
                     if not isinstance(ln,str) or not ln.isdigit() or int(ln) not in jobs:raise ValueError("Unknown failed task")
                     if corrected.get(ln,jobs[int(ln)]["pl"])!=jobs[int(ln)]["pl"]:raise ValueError("Failed task modified its line")
                     failed_ids.add(int(ln))
-                if failed:row["failed_details"]=[{"line":int(x["id"]),"code":failure_code(x.get("powod")),"words":len(jobs[int(x["id"])]["pl"].split())} for x in failed]
+                if failed:row["failed_details"]=[{"line":int(x["id"]),"code":failure_code(x.get("powod")),"words":len(jobs[int(x["id"])]["pl"].split()),**({"terminal":True} if retry_only and x.get("terminal") else {})} for x in failed]
                 row["engine_stats"]={k:stats[k] for k in ("slowa_hamulca","hamulec_dokumentu","zapisane","propozycje") if k in stats}
                 row["engine_stats"]["model"]={k:v for k,v in stats.get("model",{}).items() if isinstance(v,(int,float))}
                 pending=[];accepted=[]
@@ -617,9 +623,9 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
                 save_private()
             if jobs and failed_ids and not row["changes"] and not previous_base:
                 # Nothing to keep: publish no CORE, so the document can be tried again.
-                row["status"]="RETRY";row["reason"]="MODEL_TASKS_FAILED_NO_CHANGES"
+                row["status"]="RETRY_EXHAUSTED" if all(x.get("terminal") for x in row["failed_details"]) else "RETRY";row["reason"]="MODEL_TASKS_FAILED_NO_CHANGES"
                 results.append(row);save_report()
-                print(f"LLM {i}/{len(verified)}: RETRY; 0 changes, {row['unhandled_tasks']} unhandled",flush=True)
+                print(f"LLM {i}/{len(verified)}: {row['status']}; 0 changes, {row['unhandled_tasks']} unhandled",flush=True)
                 continue
             out,out_encoding=encode_lines(ps,base_bytes,base_encoding)
             # No reformatting, even when there are no accepted corrections.
@@ -668,7 +674,7 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
         results.append(row);save_report()
         print(f"LLM {i}/{len(verified)}: {row['status']}; {row['changes']} changes, {row['unhandled_tasks']} unhandled",flush=True)
     unmatched=sum(x["status"]=="SKIPPED" for x in results)
-    incomplete=unmatched or any(x["status"] in ("ERROR","REVIEW","RETRY","WAITING_LLM") or x.get("publication") in ("FAILED","PREPARED") for x in results)
+    incomplete=unmatched or any(x["status"] in ("ERROR","REVIEW","RETRY","RETRY_EXHAUSTED","WAITING_LLM") or x.get("publication") in ("FAILED","PREPARED") for x in results)
     overall="PRE_RELEASE_PARTIAL" if incomplete else "PRE_RELEASE_COMPLETE"
     # Keep the cache only if the run was interrupted before reaching this point.
     # A completed run can include invalid cached responses, so retry afresh.

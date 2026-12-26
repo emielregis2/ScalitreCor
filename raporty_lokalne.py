@@ -50,6 +50,13 @@ def merge_rows(old,new):
             if r.get("status")=="NO_CONFIRMED_TASKS":continue
             for k in ("output","output_sha256","output_encoding","publication","publication_before_sha256","publication_original_sha256","tech_backup"):
                 if k in prior and k not in r:r={**r,k:prior[k]}
+        # Final failed lines are retained in the current diagnostic snapshot,
+        # even if a different line in the same document is processed later.
+        closed=[d for d in prior.get("failed_details",[]) if d.get("terminal")]
+        if closed:
+            details={d["line"]:d for d in r.get("failed_details",[]) if "line" in d}
+            for d in closed:details[d["line"]]=d
+            r={**r,"failed_details":list(details.values()),"failed_tasks":len(details)}
         rows[key]=r
     return list(rows.values())
 

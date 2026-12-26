@@ -73,4 +73,30 @@ class Fast(unittest.TestCase):
         fake=Fake();out,_,_,_=S.koryguj(fake,e,"fake",["fake"])
         self.assertEqual(out["1"],e[0]["pl"])
         self.assertEqual(len(fake.calls),1)
+    def test_strict_retry_single_request_and_no_salvage(self):
+        class Fake(Model):
+            def pytaj(self,m,system,d,limit):
+                self.calls.append(d)
+                assert "OSTATNIA PROBA FORMATU" in system
+                assert len(d["do_korekty"])==1
+                return "[] []"
+        e=[{"id":str(i),"en":"This is a test.","pl":"To jest test.","aktywny":i!=2} for i in range(1,4)]
+        fake=Fake();out,dec,fail,stats=S.koryguj(fake,e,"fake",["fake"],ostatnia_proba=True)
+        self.assertEqual(len(fake.calls),2)
+        self.assertEqual(out,{x["id"]:x["pl"] for x in e})
+        self.assertEqual({x["id"] for x in fail},{"1","3"})
+        self.assertTrue(all(x["terminal"] for x in fail))
+        self.assertTrue(all(K.failure_code(x["powod"])=="MULTIPLE_JSON_VALUES" for x in fail))
+        self.assertFalse(dec)
+
+    def test_strict_valid_empty_and_wrong_id(self):
+        class Fake(Model):
+            def __init__(self,answer):super().__init__();self.answer=answer
+            def pytaj(self,*args):self.calls.append(args);return self.answer
+        e=[{"id":"1","en":"This is a test.","pl":"To jest test.","aktywny":True}]
+        for answer,expected in [("[]",0),('[["2","test","tekst","F"]]',1),("[] comment",1),("[] []",1),("not JSON",1)]:
+            fake=Fake(answer);out,dec,fail,_=S.koryguj(fake,e,"fake",["fake"],ostatnia_proba=True)
+            self.assertEqual(len(fake.calls),1);self.assertEqual(len(fail),expected)
+            self.assertEqual(out["1"],e[0]["pl"])
+
 if __name__=="__main__":unittest.main(verbosity=2)
