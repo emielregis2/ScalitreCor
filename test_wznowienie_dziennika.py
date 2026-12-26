@@ -24,7 +24,7 @@ def test():
                 raise OSError("fake disconnect")
             assert "cached" in c.path.read_text(encoding="utf-8")
             return {x["id"]:("To poprawka." if x["aktywny"] else x["pl"]) for x in items},[],[],{}
-        with patch("urllib.request.build_opener",return_value=Opener()),patch.object(A,"Klient",Client),patch.object(S,"koryguj",engine):
+        with patch.object(K.llm_runtime,"ensure_model",return_value=(True,"fake")),patch("urllib.request.build_opener",return_value=Opener()),patch.object(A,"Klient",Client),patch.object(S,"koryguj",engine):
             assert K.run(f,"fake")==2
             assert not (f/"core"/"A pl_core.txt").exists()
             assert len(list(f.glob("_Scalitre_llm_dziennik_*.jsonl")))==1

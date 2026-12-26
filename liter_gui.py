@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent
 SCAL = ROOT / "litert" / "scripts"
 ROZDZIEL = ROOT / "litert-rozdziel" / "scripts"
 DICT = ROOT / "litert-rozdziel" / "poprawki_deepl.txt"
-VERSION = "2026.12.25.8f-pre"
+VERSION = "2026.12.26.1-pre"
 WORKFLOW = ROZDZIEL / "przebieg_gui.py"
 DIAGNOSTYKA = ROOT / "diagnostyka" / "diagnostyka_lokalna.py"
 KOREKTA = ROOT / "korekta_llm.py"
@@ -581,7 +581,7 @@ class App:
 
     def correct_llm(self,confirmed=False,folder=None):
         if self.busy:return
-        python_only=not self.llm_available or self.llm_checked_model!=self.llm_model.get().strip()
+        llm_inactive=not self.llm_available or self.llm_checked_model!=self.llm_model.get().strip()
         try:
             folder=folder if folder is not None else self.selected_folder()
             report=folder/"raport_diagnostyczny.json"
@@ -599,9 +599,9 @@ class App:
             pct=scope["pct"]
             note=f"Model: {model}\nSzacowany zakres: {pct:.2f}% słów zakwalifikowanych dokumentów; {scope['corpus_pct']:.2f}% całego korpusu\nWstrzymane lub brakujące pary: {scope['held_docs']}\nLimit: {limit:g}% (kolejka priorytetowa, sprawdzana na aktualnych plikach).\n\nTylko potwierdzone problemy z raportu, maksymalnie 4 fragmenty w zapytaniu. Podejrzenia pozostają w raporcie. EN oraz PL nie zostaną zmienione. Wyniki w core, bez nadpisywania. Wersja przedpremierowa.\n\nUruchomić?"
             note=("Najpierw bezpieczne poprawki Python i ponowna diagnostyka. Tylko pozostałe potwierdzone problemy trafiają do LLM.\n\n"+note)
-            if python_only:note="LLM niedostępny. Python wykona diagnostykę i korektę; pliki z pozostałymi zadaniami poczekają na LLM.\n\n"+note
+            if llm_inactive:note="Program spr\u00f3buje automatycznie uruchomi\u0107 LM Studio i lokalny model tylko w razie potrzeby. Bez modelu wykona sam\u0105 korekt\u0119 Python.\n\n"+note
             if not confirmed and not self.dialogs.askyesno("Korekta",note):return
-            self.run(KOREKTA,["--model",model,"--limit",str(limit)]+(["--python-only"] if python_only else []),False,"Korekta Python + LLM",folder_override=folder)
+            self.run(KOREKTA,["--model",model,"--limit",str(limit)],False,"Korekta Python + LLM",folder_override=folder)
         except (OSError,ValueError,KeyError) as exc:
             self.dialogs.showerror("Korekta LLM",str(exc))
 

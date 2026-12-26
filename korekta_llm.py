@@ -1,5 +1,6 @@
 """ScalitreCor pre-release: targeted correction using the local diagnostic report."""
-import argparse, csv, datetime, difflib, hashlib, json, os, re, sys, tempfile
+import argparse, csv, datetime, difflib, hashlib, json, os, re, sys, tempfile, time
+import llm_runtime
 from pathlib import Path
 from collections import Counter
 from korekta.deterministyczna import Dictionary, deterministic
@@ -7,6 +8,34 @@ DEFAULT_MODEL="gemma-4-26b-a4b-heretic"
 SIGNATURE="ScalitreCor.DIAGNOSTYKA"
 REPORT="raport_diagnostyczny.json"
 SAFE_ERRORS=("Report changed during processing","Document safety threshold triggered","Unflagged text modification","Invalid line modification","Input changed during processing","Unexpected output alteration","Unknown failed task","Failed task modified its line")
+
+def atomic_replace_retry(src,dst,replace=None,sleep=None):
+    """Retry transient Windows/Dropbox sharing violations without touching input files."""
+    replace=replace or os.replace
+    sleep=sleep or time.sleep
+    delays=(.10,.25,.5,1,2,3,4)
+    for attempt in range(len(delays)+1):
+        try:
+            replace(src,dst)
+            return
+        except OSError as exc:
+            if not (isinstance(exc,PermissionError) or getattr(exc,"winerror",None) in (5,32,33)) or attempt==len(delays):
+                raise
+            if attempt==0:print("Zapis raportu chwilowo zablokowany; ponawiam probe.",flush=True)
+            sleep(delays[attempt])
+
+def publish_report(src,dst):
+    try:
+        atomic_replace_retry(src,dst)
+        return dst
+    except PermissionError:
+        # Existing report can remain locked by sync/preview; keep it intact and
+        # publish a new, clearly dated report rather than losing correction progress.
+        if not dst.is_file():raise
+        alternate=dst.with_name(dst.stem+"_wznowiony_"+datetime.datetime.now().strftime("%H%M%S-%f")+dst.suffix)
+        atomic_replace_retry(src,alternate)
+        print("Zapisano raport pod nowa nazwa: "+alternate.name,flush=True)
+        return alternate
 
 def plain(p):
     return not p.is_symlink() and not getattr(p,"is_junction",lambda:False)()
@@ -153,10 +182,11 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
     proposal_path=folder/f"propozycje_korekty_llm_{stamp}.json"
     audit_path=folder/f"ocena_korekty_llm_{stamp}.csv"
     def save_private():
+        nonlocal proposal_path,audit_path
         if suggestions:
             with tempfile.NamedTemporaryFile(mode="w",encoding="utf-8",dir=folder,prefix=".propozycje_",suffix=".tmp",delete=False) as f:
                 tmp=Path(f.name);json.dump({"program":"ScalitreCor.PROPOZYCJE","model":model,"diagnostic_sha256":report_hash,"propozycje":suggestions},f,ensure_ascii=False,indent=2);f.flush();os.fsync(f.fileno())
-            try:os.replace(tmp,proposal_path)
+            try:proposal_path=publish_report(tmp,proposal_path)
             finally:tmp.unlink(missing_ok=True)
         if audit and audit_rows:
             fields=["nr","plik","linia","en","pl_przed","pl_po","fragment_przed","fragment_po","dowod","ocena"]
@@ -165,9 +195,10 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
                 def cell(v):return chr(39)+v if isinstance(v,str) and v.lstrip().startswith(("=","+","-","@")) else v
                 for i,r in enumerate(audit_rows,1):writer.writerow({"nr":i,**{k:cell(v) for k,v in r.items()}})
                 f.flush();os.fsync(f.fileno())
-            try:os.replace(tmp,audit_path)
+            try:audit_path=publish_report(tmp,audit_path)
             finally:tmp.unlink(missing_ok=True)
     def save_report():
+        nonlocal output_report
         payload={"program":"ScalitreCor.KOREKTA","status":overall,"model":model,"diagnostic_sha256":report_hash,
                  "scope_pct":round(portion,4),"scope_words":actual,"diagnosed_words":words,"eligible_words":eligible_words,
                  "corpus_scope_pct":round(100*actual/max(1,words),4),"requested_words":requested_actual,
@@ -187,7 +218,7 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
                  "documents":results}
         with tempfile.NamedTemporaryFile(mode="w",encoding="utf-8",dir=folder,prefix=".raport_korekty_",suffix=".tmp",delete=False) as f:
             tmp=Path(f.name);json.dump(payload,f,ensure_ascii=False,indent=2);f.flush();os.fsync(f.fileno())
-        try:os.replace(tmp,output_report)
+        try:output_report=publish_report(tmp,output_report)
         finally:tmp.unlink(missing_ok=True)
     for name in report.get("brakujace_pary",[]):
         results.append({"file":name,"status":"SKIPPED","reason":"NO_ORIGINAL","tasks":0,"changes":0})
@@ -251,16 +282,10 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
         return 2 if any(x["status"]=="SKIPPED" for x in results) else 0
     real_engine=engine is None
     if real_engine and not python_only and any(x[7] for x in verified):
-        import urllib.request
         from korekta import autonom, szybka
-        if any(x[7] for x in verified):
-            opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),autonom.Bez())
-            try:
-                with opener.open('http://127.0.0.1:1234/v1/models',timeout=5) as response:
-                    models={x['id'] for x in json.load(response).get('data',[])}
-                python_only=model not in models
-            except (OSError,ValueError):python_only=True
-            if python_only:print("PYTHON ONLY: local model unavailable; documents with residual tasks will not publish CORE.",flush=True)
+        ready,reason=llm_runtime.ensure_model(model,lambda msg:print(msg,flush=True))
+        python_only=not ready
+        if python_only:print("PYTHON ONLY: "+reason+" Dokumenty z pozostalymi zadaniami poczekaja na LLM.",flush=True)
         if not python_only and any(x[7] for x in verified):
             engine_hash=hashlib.sha256(Path(autonom.__file__).read_bytes()+Path(szybka.__file__).read_bytes()+Path(__file__).with_name("korekta").joinpath("deterministyczna.py").read_bytes()).hexdigest()
             journal_key=hashlib.sha256((report_hash+"|"+model+"|"+engine_hash).encode()).hexdigest()[:24]

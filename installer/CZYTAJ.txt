@@ -1,4 +1,4 @@
-SCALITRECOR 2026.12.25.8f-pre - instalacja Windows x64
+SCALITRECOR 2026.12.26.1-pre - instalacja Windows x64
 =====================================================
 1. Rozpakuj CALY plik ZIP do katalogu lokalnego.
 2. Uruchom Instaluj.cmd. Nie potrzeba uprawnien administratora.
@@ -8,8 +8,9 @@ SCALITRECOR 2026.12.25.8f-pre - instalacja Windows x64
 
 Pakiet zawiera Python 3.12 x64, Tkinter, Morfeusz2, NumPy i Numba.
 Instalacja i podstawowe dzialanie nie wymagaja internetu.
-Nie zawiera modelu AI. Korekta LLM jest niedostepna bez lokalnego
-serwera LM Studio i pasujacego modelu. Nie pobiera ich automatycznie.
+Nie zawiera modelu AI. Jezeli LM Studio i wybrany model sa dostepne
+lokalnie, program uruchomi je automatycznie podczas korekty.
+Nie pobiera modeli. Bez LM Studio korekta Python nadal dziala.
 Tlumaczenie w DeepL wykonuje sie osobno.
 
 Ten sam pakiet dla Dell XPS13 i Alienware (Windows x64).

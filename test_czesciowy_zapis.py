@@ -31,13 +31,13 @@ class Zapis(unittest.TestCase):
         doc = {"nazwa": "A pl.txt", "kwalifikacja_llm": "KANDYDAT_DO_WERYFIKACJI", "pliki": {"en": {"sciezka": "org/A.txt", "sha256": sha(a)}, "pl": {"sciezka": "A pl.txt", "sha256": sha(s.b)}}, "podsumowanie": {"slow_pl": n},
                "wyniki": [{"id": "w", "detektor": "fleksja", "typ": "t", "dzialanie": "POPRAWKA_LLM", "status": "POTWIERDZONY"}], "zadania_llm": [{"linia_pl": i, "linie_en": [i], "wyniki": ["w"], "dzialania": ["POPRAWKA_LLM"], "slow_pl": len(PL[i - 1].split())} for i in (2, 4, 5)]}
         (s.f / K.REPORT).write_text(json.dumps({"program": K.SIGNATURE, "format": "1.0", "stan": "DIAGNOSTYKA_ZAKONCZONA", "podsumowanie": {"slow_pl": n}, "dokumenty": [doc], "brakujace_pary": []}), encoding="utf-8")
-        s.k, s.o = A.Klient, urllib.request.build_opener; A.Klient = Model; Model.zle = {}
+        s.ensure=K.llm_runtime.ensure_model; K.llm_runtime.ensure_model=lambda *a,**k:(True,"fake"); s.k, s.o = A.Klient, urllib.request.build_opener; A.Klient = Model; Model.zle = {}
         class O:
             def open(self, *a, **k): return io.BytesIO(b'{"data":[{"id":"m"}]}')
         urllib.request.build_opener = lambda *a: O()
     def tearDown(s):
         s.assertEqual((s.f / "A pl.txt").read_bytes(), s.b); s.assertEqual((s.f / "org/A.txt").read_bytes(), s.a)
-        A.Klient, urllib.request.build_opener = s.k, s.o; s.t.cleanup()
+        A.Klient, urllib.request.build_opener = s.k, s.o; K.llm_runtime.ensure_model=s.ensure; s.t.cleanup()
     def biegnij(s):
         kod = K.run(s.f, "m", 5, 2, audit=True); p = sorted(s.f.glob("raport_korekty_llm_*.json"))[-1].read_text(encoding="utf-8"); return kod, json.loads(p), p
     def core(s): p = s.f / "core/A pl_core.txt"; return p.read_bytes() if p.exists() else None
