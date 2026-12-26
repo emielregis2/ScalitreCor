@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent
 SCAL = ROOT / "litert" / "scripts"
 ROZDZIEL = ROOT / "litert-rozdziel" / "scripts"
 DICT = ROOT / "litert-rozdziel" / "poprawki_deepl.txt"
-VERSION = "2026.12.26.5-pre"
+VERSION = "2026.12.26.6-pre"
 WORKFLOW = ROZDZIEL / "przebieg_gui.py"
 DIAGNOSTYKA = ROOT / "diagnostyka" / "diagnostyka_lokalna.py"
 KOREKTA = ROOT / "korekta_llm.py"
@@ -46,6 +46,18 @@ def stage_button_result(rc,stats):
         ok=rc==0 and stats.get("llm_complete") and not stats.get("llm_summary",{}).get("publication_failed")
         return "llm_btn","Success.TButton" if ok else "Error.TButton"
     return None
+
+
+def retry_available(raw):
+    """Read-only check for the current diagnostic snapshot; safe on a worker."""
+    try:
+        if not raw:return False
+        folder=Path(raw).expanduser().resolve(strict=True)
+        if not folder.is_dir() or folder==ROOT or ROOT in folder.parents or folder in ROOT.parents:return False
+        digest=hashlib.sha256(R.diagnostic(folder).read_bytes()).hexdigest()
+        _,report=latest_retry(folder,digest)
+        return bool(retry_candidates(report))
+    except (OSError,ValueError,TypeError,KeyError,AttributeError):return False
 
 
 def artifact_path(folder, kind, stamp, suffix):
@@ -232,6 +244,10 @@ class App:
         self.llm_available=False
         self.llm_checked_model=None
         self.llm_probe_running=False
+        self.retry_ready=False
+        self.retry_probe_token=0
+        self.retry_probe_timer=None
+        self.retry_probe_running=None
         self.pending_llm=None
         self.last_log = None
         self.recent = []
@@ -356,6 +372,7 @@ class App:
         self.log.configure(state="disabled")
         self.apply_theme(self.dark)
         self.folder.trace_add('write',self.reset_stage_colors)
+        self.schedule_retry_probe()
         root.after_idle(self.refresh_window_frame)
         root.bind("<Map>", self.on_window_map, add="+")
         root.bind("<Configure>", self.on_window_configure, add="+")
@@ -369,6 +386,7 @@ class App:
         self.scal_btn.configure(style='Card.Primary.TButton')
         self.sep_btn.configure(style='Card.Primary.TButton')
         self.llm_btn.configure(style='Primary.TButton')
+        self.schedule_retry_probe()
 
     def refresh_window_frame(self):
         if os.name == "nt" and self.root.state() != "iconic":
@@ -592,12 +610,36 @@ class App:
         self.update_llm_button()
 
     def update_llm_button(self):
-        ready=not self.busy
-        for button in (self.llm_btn,self.retry_btn):
+        for button,ready in ((self.llm_btn,not self.busy),(self.retry_btn,not self.busy and self.retry_ready)):
             if button.instate(["disabled"]) == bool(ready):
                 button.configure(state="normal" if ready else "disabled")
 
+    def schedule_retry_probe(self,invalidate=True):
+        # Never hash or parse reports on the GUI thread. Ignore stale results
+        # after a directory change or completed operation.
+        if invalidate:
+            self.retry_ready=False
+            self.retry_probe_token+=1
+            if self.retry_probe_timer is not None:
+                self.root.after_cancel(self.retry_probe_timer)
+                self.retry_probe_timer=None
+            self.update_llm_button()
+        if self.busy or self.retry_probe_timer is not None or self.retry_probe_running==self.retry_probe_token:return
+        token=self.retry_probe_token
+        raw=self.folder.get().strip().strip('"')
+        if not raw:return
+        self.retry_probe_timer=self.root.after(200,lambda:self.start_retry_probe(token,raw))
+
+    def start_retry_probe(self,token,raw):
+        self.retry_probe_timer=None
+        if self.busy or token!=self.retry_probe_token:return
+        self.retry_probe_running=token
+        def check():
+            self.events.put(("retry_capability",(token,retry_available(raw))))
+        threading.Thread(target=check,daemon=True).start()
+
     def check_llm_runtime(self):
+        self.schedule_retry_probe(invalidate=False)
         if not self.llm_probe_running:
             model=self.llm_model.get().strip()
             self.llm_probe_running=True
@@ -642,6 +684,7 @@ class App:
             p,r=latest_retry(folder,hashlib.sha256(raw).hexdigest())
             work=retry_candidates(r)
             if not work:
+                self.schedule_retry_probe()
                 self.dialogs.showinfo("Pon\u00f3w nieudane","Brak zada\u0144 do ponowienia w ostatnim raporcie. Zadania po ostatniej nieudanej pr\u00f3bie pozostaj\u0105 bez zmian.")
                 return
             note=f"Dokumenty do ponowienia: {len(work)}.\n\nTylko nieudane zadania i dokumenty z b\u0142\u0119dem kodowania przed korekt\u0105. Orygina\u0142y EN i kopia DeepL pozostan\u0105 bez zmian. Udana korekta zaktualizuje PL. Je\u015bli poprzedni CORE wymaga uzupe\u0142nienia, powstanie jego nowa wersja kontrolna.\n\nKontynuowa\u0107?"
@@ -856,7 +899,13 @@ class App:
                     lines.append(value)
                     continue
                 flush_lines()
-                if event == "llm_capability":
+                if event == "retry_capability":
+                    token,ready=value
+                    if self.retry_probe_running==token:self.retry_probe_running=None
+                    if token==self.retry_probe_token:
+                        self.retry_ready=ready
+                        self.update_llm_button()
+                elif event == "llm_capability":
                     model,available,summary=value
                     self.llm_probe_running=False
                     if model==self.llm_model.get().strip():
@@ -891,7 +940,7 @@ class App:
                     self.status.set("Zako\u0144czono cz\u0119\u015bciowo" if rc == 2 and stats.get("llm_complete") else ("Zako\u0144czono z ostrze\u017ceniami (0)" if self.warning_lines else "Zako\u0144czono (0)") if rc == 0 else f"Wymaga uwagi (kod {rc})")
                     for b in (self.scal_btn, self.sep_btn, self.tools_btn, self.repair_btn, self.import_btn):
                         b.configure(state="normal")
-                    self.update_llm_button()
+                    self.schedule_retry_probe()
                     try:same_folder=self.selected_folder()==Path(stats["folder"])
                     except (OSError,ValueError):same_folder=False
                     if same_folder:

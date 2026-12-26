@@ -34,3 +34,6 @@ Zielony przycisk oznacza zweryfikowany sukces (kod 0), takze z ostrzezeniami inf
 
 ## 2026.12.26.5-pre
 Ponowienie LLM: pojedyncze fragmenty, jeden rygorystyczny odczyt tablicy JSON na fragment, niezaleznie od zwyklej korekty. Po bledzie formatu zachowujemy PL, zapisujemy przyczyne i nie kwalifikujemy tego zadania do dalszego ponawiania w tej samej diagnostyce. Walidator 2.4 bez zmian.
+
+## 2026.12.26.6-pre
+Przycisk ponowienia jest aktywny tylko dla rzeczywistych zadan z aktualnego raportu. Kontrola raportow przebiega w tle po zmianie katalogu, zakonczeniu operacji i okresowo; nie blokuje GUI.
