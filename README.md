@@ -1,6 +1,6 @@
 ﻿# ScalitreCor
 
-**2026.12.26.1-pre** – wersja przedprodukcyjna (Windows, Python 3.12).
+**2026.12.26.2-pre** – wersja przedprodukcyjna (Windows, Python 3.12).
 
 Lokalne narzędzie do przygotowania i postedycji tłumaczeń EN–PL z DeepL.
 
@@ -44,5 +44,8 @@ Only confirmed repairable findings. At most four independent fragments per reque
 ## 8f-pre: Python first
 Confirmed deterministic edits (class A automatic dictionary rules, exact loops, uniquely located quote repairs, simple numeric and spelling errors) precede new in-memory diagnostics. Only confirmed residual tasks go to LLM. Without LM Studio the unified correction runs Python; documents with residual tasks await LLM, without publishing an incomplete CORE. Existing CORE is never overwritten. Read-only plan: python korekta_llm.py FOLDER --plan.
 
-## 2026.12.26.1-pre
+## 2026.12.26.2-pre
 Automatic local LM Studio startup and exact installed model loading only after Python leaves confirmed residual tasks. Never downloads models or exposes the server to the network. Atomic report publication retries intermittent sharing violations and publishes a new report if the old one remains locked.
+
+## 2026.12.26.2-pre
+Lossless decoding using the diagnostic encoding (UTF-8, Windows-1250/1252 and BOM-marked UTF-16/32). New retry button selects only failed task lines from the latest completed matching diagnostic report, including errors before correction. Existing CORE is never overwritten; a partial CORE receives a separate new revision only if retry accepts changes. Final summary counts blocked and failed tasks with reasons.

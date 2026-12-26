@@ -1,4 +1,4 @@
-SCALITRECOR 2026.12.26.1-pre - instalacja Windows x64
+SCALITRECOR 2026.12.26.2-pre - instalacja Windows x64
 =====================================================
 1. Rozpakuj CALY plik ZIP do katalogu lokalnego.
 2. Uruchom Instaluj.cmd. Nie potrzeba uprawnien administratora.
@@ -18,3 +18,7 @@ Program jest instalowany w LOCALAPPDATA, dane robocze pozostaja
 w wybranym katalogu. Kopia bazy regul jest lokalna; aktualizacja przenosi dotychczasowa
 baze i historie. Ponowna instalacja tej samej wersji nie nadpisuje jej. Program jest wersja przedprodukcyjna.
 Korekta LLM nie zostala jeszcze dopuszczona do masowego uzycia.
+
+KOREKTA obsluguje kodowania dokumentow z raportu diagnostyki.
+Przycisk Ponow nieudane analizuje tylko nieudane zadania z ostatniego raportu.
+Wczesniejsze pliki CORE nie sa nadpisywane.

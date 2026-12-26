@@ -1,6 +1,7 @@
 """ScalitreCor pre-release: targeted correction using the local diagnostic report."""
 import argparse, csv, datetime, difflib, hashlib, json, os, re, sys, tempfile, time
 import llm_runtime
+import codecs
 from pathlib import Path
 from collections import Counter
 from korekta.deterministyczna import Dictionary, deterministic
@@ -58,8 +59,88 @@ def read_document(folder, d):
     if any(hashlib.sha256(x).hexdigest()!=f[k]["sha256"] for k,x in (("en",a),("pl",b))):raise ValueError("Stale diagnostic report")
     return en,pl,a,b
 
-def text_lines(raw):
-    return raw.decode("utf-8-sig").split("\n")
+def encoding_for(raw,declared=None):
+    """Use the diagnostic codec and exact BOM. Never decode with replacement."""
+    if raw.startswith(codecs.BOM_UTF32_LE):return "utf-32-le",codecs.BOM_UTF32_LE
+    if raw.startswith(codecs.BOM_UTF32_BE):return "utf-32-be",codecs.BOM_UTF32_BE
+    if raw.startswith(codecs.BOM_UTF16_LE):return "utf-16-le",codecs.BOM_UTF16_LE
+    if raw.startswith(codecs.BOM_UTF16_BE):return "utf-16-be",codecs.BOM_UTF16_BE
+    if raw.startswith(codecs.BOM_UTF8):return "utf-8",codecs.BOM_UTF8
+    name=(declared or "utf-8-sig").lower().replace("_","-")
+    if name not in ("utf-8","utf-8-sig","cp1250","cp1252","windows-1250","windows-1252","utf-16-le","utf-16-be","utf-32-le","utf-32-be"):
+        raise ValueError("Unsupported or lossy diagnostic encoding")
+    if name=="utf-8-sig":name="utf-8"
+    return name,b""
+
+def text_lines(raw,declared=None):
+    codec,bom=encoding_for(raw,declared)
+    return raw[len(bom):].decode(codec,errors="strict").split("\n")
+
+def encode_lines(lines,raw,declared=None):
+    codec,bom=encoding_for(raw,declared)
+    value="\n".join(lines)
+    try:return bom+value.encode(codec,errors="strict"),codec
+    except UnicodeEncodeError:
+        # Only the new CORE may be upgraded to lossless UTF-8. Inputs stay byte-identical.
+        return codecs.BOM_UTF8+value.encode("utf-8"),"utf-8-sig"
+
+def latest_retry(folder,report_hash):
+    """Pick only a completed report for the exact same diagnostic snapshot."""
+    for p in sorted(folder.glob("raport_korekty_llm_*.json"),key=lambda x:x.name,reverse=True):
+        if not plain(p) or not p.is_file():continue
+        try:r=json.loads(p.read_bytes())
+        except (OSError,ValueError):continue
+        if r.get("program")!="ScalitreCor.KOREKTA" or r.get("diagnostic_sha256")!=report_hash:continue
+        if r.get("status") not in ("PRE_RELEASE_PARTIAL","PRE_RELEASE_COMPLETE","NO_NEW_DOCUMENTS"):continue
+        return p,r
+    raise ValueError("Brak zakonczonego raportu korekty zgodnego z aktualna diagnostyka.")
+
+def retry_candidates(report):
+    result={}
+    for row in report.get("documents",[]):
+        name=row.get("file")
+        if not isinstance(name,str) or not name:continue
+        status=row.get("status")
+        failed={x["line"] for x in row.get("failed_details",[]) if isinstance(x,dict) and type(x.get("line")) is int and x["line"]>0}
+        if status in ("ERROR","WAITING_LLM") and row.get("task_lines") and not row.get("output"):
+            # No CORE was published: the entire previously selected transaction failed.
+            lines={x for x in row["task_lines"] if type(x) is int and x>0}
+            if lines:result[name.casefold()]=(row,lines)
+        elif status in ("RETRY","REVIEW","ERROR","WAITING_LLM") and failed:
+            result[name.casefold()]=(row,failed)
+        elif status=="SKIPPED" and (row.get("reason")=="ENCODING_INVALID" or (row.get("reason")=="INVALID_OR_STALE_PAIR" and "codec can't decode" in str(row.get("error")))):
+            # Failed before any model task was started.
+            result[name.casefold()]=(row,None)
+    return result
+
+def result_summary(rows):
+    reasons=Counter()
+    for x in rows:
+        if x.get("status") in ("SKIPPED","ERROR","WAITING_LLM"):
+            reasons[x.get("reason") or x.get("error") or "UNKNOWN"]+=1
+        for detail in x.get("failed_details",[]):reasons[detail.get("code","UNKNOWN")]+=1
+    return {"core":sum(bool(x.get("output")) for x in rows),
+            "changes":sum(x.get("changes",0) for x in rows if x.get("output")),
+            "no_tasks":sum(x.get("status")=="NO_CONFIRMED_TASKS" for x in rows),
+            "existing":sum(x.get("status")=="EXISTS" for x in rows),
+            "blocked":sum(x.get("status") in ("SKIPPED","ERROR","WAITING_LLM") for x in rows),
+            "failed":sum(x.get("failed_tasks",0) for x in rows),
+            "pending":sum(x.get("propozycje_odlozone",0) for x in rows),
+            "retry_docs":len(retry_candidates({"documents":rows})),"reasons":dict(reasons)}
+
+def polish_summary(stats):
+    labels={"ENCODING_INVALID":"kodowanie tekstu","INVALID_OR_STALE_PAIR":"nieaktualna lub niepoprawna para",
+            "NO_ORIGINAL":"brak oryginalu","DIAGNOSTIC_HOLD":"wstrzymanie diagnostyczne","SCOPE_LIMIT":"limit zakresu",
+            "OUTPUT_TRUNCATED":"ucięta odpowiedź LLM","MULTIPLE_JSON_VALUES":"kilka odpowiedzi JSON",
+            "INVALID_JSON":"niepoprawny JSON","TEXT_AFTER_JSON":"tekst po JSON","DUPLICATE_KEY":"powtórzony klucz JSON",
+            "UNEXPECTED_CHANNEL":"nieoczekiwany kanal","NOT_A_LIST":"nieprawidłowy format",
+            "OTHER_FORMAT_ERROR":"inny błąd formatu","RESIDUAL_TASKS_NOT_PUBLISHED":"oczekuje na LLM",
+            "RETRY_BASE_MISMATCH":"zmieniony CORE lub pozycja zadania","RETRY_LINE_UNAVAILABLE":"brak pozycji zadania"}
+    text=f"CORE: {stats['core']} | Poprawki: {stats['changes']} | Bez zadań: {stats['no_tasks']} | Gotowe wcześniej: {stats['existing']} | Wstrzymane: {stats['blocked']} | Nieudane zadania: {stats['failed']} | Propozycje: {stats['pending']}."
+    if stats["reasons"]:text+=" Przyczyny: "+", ".join(f"{labels.get(k,k)}: {v}" for k,v in sorted(stats["reasons"].items()))+"."
+    if stats["retry_docs"]:text+=f" Do ponowienia: {stats['retry_docs']} dokumentów."
+    return text
+
 
 def confirmed_findings(job, findings):
     """Only confirmed repairable findings; no speculative omission insertion."""
@@ -162,7 +243,7 @@ def prepare(d,es,ps,dictionary):
         jobs,skipped=targets(d,es,updated)
     return updated,edits,jobs,skipped
 
-def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False,plan_only=False):
+def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False,plan_only=False,retry_only=False):
     folder=Path(folder).resolve(strict=True)
     rp=folder/REPORT
     if not rp.is_file() or not plain(rp):raise ValueError("Missing diagnostic report; run DIAGNOSTYKA first.")
@@ -172,6 +253,11 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
     estimate=report_scope(report)
     if not 0<limit<=20:raise ValueError("Invalid threshold")
     docs=report["dokumenty"];words=estimate["words"]
+    retry_report=None;retry={};retry_base={}
+    if retry_only:
+        retry_report,previous=latest_retry(folder,report_hash)
+        retry=retry_candidates(previous)
+        print(f"PONOWIENIE: {len(retry)} dokumentow z raportu {retry_report.name}",flush=True)
     core=folder/"core"
     if (core.exists() or core.is_symlink()) and (not core.is_dir() or not plain(core)):raise ValueError("Invalid core folder")
     results=[];stamp=datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
@@ -211,7 +297,7 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
                  "tryb":"PYTHON_NAJPIERW_2.4",
                  "python_plan":dict(py_counts),
                  "python_changes":sum(x.get("python_changes",0) for x in results if x.get("output")),
-                 "python_only":python_only,"propozycje_odlozone":len(suggestions),
+                 "python_only":python_only,"retry_only":retry_only,"retry_from":retry_report.name if retry_report else None,"summary":result_summary(results),"propozycje_odlozone":len(suggestions),
                  "plik_propozycji":proposal_path.name if proposal_path.exists() else None,
                  "failed_tasks":sum(x.get("failed_tasks",0) for x in results),
                  "plik_oceny_lokalnej":audit_path.name if audit_path.exists() else None,
@@ -220,13 +306,15 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
             tmp=Path(f.name);json.dump(payload,f,ensure_ascii=False,indent=2);f.flush();os.fsync(f.fileno())
         try:output_report=publish_report(tmp,output_report)
         finally:tmp.unlink(missing_ok=True)
-    for name in report.get("brakujace_pary",[]):
+    for name in ([] if retry_only else report.get("brakujace_pary",[])):
         results.append({"file":name,"status":"SKIPPED","reason":"NO_ORIGINAL","tasks":0,"changes":0})
     verified=[]
     dictionary=Dictionary()
     seen=set()
     for d in docs:
         row={"file":doc_name(d),"status":"SKIPPED","tasks":0,"changes":0}
+        selection=retry.get(str(row["file"]).casefold()) if retry_only else None
+        if retry_only and selection is None:continue
         if d.get("kwalifikacja_llm")!="KANDYDAT_DO_WERYFIKACJI":
             row["reason"]="DIAGNOSTIC_HOLD";results.append(row);continue
         try:
@@ -235,16 +323,48 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
             if key in seen:raise ValueError("Duplicate diagnostic pair")
             seen.add(key)
             output=core/(pl.stem+"_core.txt")
-            if not plan_only and (output.exists() or output.is_symlink()):
+            prior,only=selection if selection else ({},None)
+            base_path=None
+            if prior.get("output"):
+                old=prior["output"]
+                if not isinstance(old,str) or Path(old).name!=old or not re.fullmatch(re.escape(pl.stem)+r"(?:_ponowienie_\d{8}-\d{6}-\d{6})?_core\.txt",old,re.I):
+                    raise ValueError("Invalid previous CORE path")
+                base_path=core/old
+                if not base_path.is_file() or not plain(base_path):raise ValueError("Previous CORE unavailable")
+            if not plan_only and not base_path and (output.exists() or output.is_symlink()):
                 row.update(status="EXISTS",reason="CORE_ALREADY_EXISTS");results.append(row);continue
-            es,ps=text_lines(a),text_lines(b)
-            ps,pyedits,jobs,skipped=prepare(d,es,ps,dictionary)
+            enc_en=d["pliki"]["en"].get("kodowanie")
+            enc_pl=d["pliki"]["pl"].get("kodowanie")
+            es,original_ps=text_lines(a,enc_en),text_lines(b,enc_pl)
+            ps,pyedits,jobs,skipped=prepare(d,es,original_ps,dictionary)
+            if selection and only is not None:
+                # The previous report determines exactly which model lines may be retried.
+                missing=only-set(jobs)
+                if missing:
+                    row.update(reason="RETRY_LINE_UNAVAILABLE",failed_details=[{"line":n,"code":"RETRY_LINE_UNAVAILABLE"} for n in sorted(missing)])
+                    results.append(row);continue
+                jobs={n:j for n,j in jobs.items() if n in only}
+                skipped=0
+                pyedits=[e for e in pyedits if e["line"] in only]
+                ps=[v if n in only else original_ps[n-1] for n,v in enumerate(ps,1)]
+            if base_path:
+                base=base_path.read_bytes()
+                if prior.get("output_sha256") and hashlib.sha256(base).hexdigest()!=prior["output_sha256"]:
+                    row["reason"]="RETRY_BASE_MISMATCH";results.append(row);continue
+                base_enc=prior.get("output_encoding") or enc_pl
+                old_lines=text_lines(base,base_enc)
+                if len(old_lines)!=len(original_ps) or any(old_lines[n-1].rstrip("\r")!=j["pl"] for n,j in jobs.items()):
+                    row["reason"]="RETRY_BASE_MISMATCH";results.append(row);continue
+                ps=list(old_lines);pyedits=[]
+                retry_base[pl.name]=(base_path,base,base_enc,list(old_lines))
+
             if not jobs and not pyedits:
                 row.update(status="NO_CONFIRMED_TASKS",reason="NO_SAFE_CONFIRMED_TARGETS")
                 results.append(row);continue
             verified.append((d,en,pl,a,b,es,ps,jobs,skipped,pyedits))
         except (OSError,ValueError,TypeError,KeyError) as exc:
-            row["reason"]="INVALID_OR_STALE_PAIR";row["error"]=str(exc);results.append(row)
+            row["reason"]="ENCODING_INVALID" if isinstance(exc,UnicodeError) or str(exc)=="Unsupported or lossy diagnostic encoding" else "INVALID_OR_STALE_PAIR"
+            row["error"]=str(exc);results.append(row)
     # Prioritize confirmed -> high -> medium. Enforce both budgets without
     # sending any line twice. A short document may get one task only if the
     # whole eligible-folder budget still permits it; the report records this.
@@ -278,6 +398,8 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
     if plan_only:return 0
     if not verified:
         overall="NO_NEW_DOCUMENTS";save_report()
+        print("LLM SUMMARY: "+json.dumps(result_summary(results),ensure_ascii=True),flush=True)
+        print("PODSUMOWANIE: "+polish_summary(result_summary(results)),flush=True)
         print(f"LLM COMPLETE: no new documents. Report: {output_report.name}",flush=True)
         return 2 if any(x["status"]=="SKIPPED" for x in results) else 0
     real_engine=engine is None
@@ -288,7 +410,7 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
         if python_only:print("PYTHON ONLY: "+reason+" Dokumenty z pozostalymi zadaniami poczekaja na LLM.",flush=True)
         if not python_only and any(x[7] for x in verified):
             engine_hash=hashlib.sha256(Path(autonom.__file__).read_bytes()+Path(szybka.__file__).read_bytes()+Path(__file__).with_name("korekta").joinpath("deterministyczna.py").read_bytes()).hexdigest()
-            journal_key=hashlib.sha256((report_hash+"|"+model+"|"+engine_hash).encode()).hexdigest()[:24]
+            journal_key=hashlib.sha256((report_hash+"|"+model+"|"+engine_hash+("|retry|"+retry_report.name if retry_report else "")).encode()).hexdigest()[:24]
             journal_path=folder/f"_Scalitre_llm_dziennik_{journal_key}.jsonl"
             if not plain(journal_path) or (journal_path.exists() and not journal_path.is_file()):raise ValueError("Invalid local LLM journal")
         client=autonom.Klient("http://127.0.0.1:1234",dziennik=journal_path)
@@ -297,14 +419,20 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
     core.mkdir(exist_ok=True)
     save_report()
     for i,(d,en,pl,a,b,es,ps,jobs,skipped,pyedits) in enumerate(verified,1):
-        output=core/(pl.stem+"_core.txt")
-        row={"file":pl.name,"tasks":len(jobs),"unhandled_tasks":skipped,"deferred_tasks":deferred_by_doc.get(pl.name,0),"changes":0,"changed_words":0}
+        previous_base=retry_base.get(pl.name)
+        output=core/(f"{pl.stem}_ponowienie_{stamp}_core.txt" if previous_base else pl.stem+"_core.txt")
+        row={"file":pl.name,"task_lines":sorted(jobs),"tasks":len(jobs),"unhandled_tasks":skipped,"deferred_tasks":deferred_by_doc.get(pl.name,0),"changes":0,"changed_words":0}
         row["python_changes"]=len(pyedits)
         row["python_types"]=dict(Counter(e["type"] for e in pyedits))
         row["python_lines"]=sorted({e["line"] for e in pyedits})
         row["changes"]=len(row["python_lines"])
         if python_only and (jobs or skipped):
             row.update(status="WAITING_LLM",reason="RESIDUAL_TASKS_NOT_PUBLISHED",changes=0)
+            if previous_base:
+                row["failed_details"]=[{"line":n,"code":"WAITING_LLM"} for n in sorted(jobs)]
+                row["output"]=previous_base[0].name
+                row["output_sha256"]=hashlib.sha256(previous_base[1]).hexdigest()
+                row["output_encoding"]=previous_base[2]
             results.append(row);save_report();continue
         if output.exists() or output.is_symlink():
             row["status"]="EXISTS";results.append(row);save_report();continue
@@ -359,7 +487,11 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
                 row["propozycje_odlozone"]=len(pending)
                 row["decisions"]=[{"line":w.get("id"),"type":w.get("typ"),"status":w.get("stan")} for w in decisions]
             if en.read_bytes()!=a or pl.read_bytes()!=b:raise ValueError("Input changed during processing")
-            original=text_lines(b)
+            original=text_lines(b,d["pliki"]["pl"].get("kodowanie"))
+            base_bytes=b;base_encoding=d["pliki"]["pl"].get("kodowanie")
+            if previous_base:
+                base_path,base_bytes,base_encoding,original=previous_base
+                if not plain(base_path) or base_path.read_bytes()!=base_bytes:raise ValueError("Previous CORE changed during processing")
             pairs=[(u,v) for u,v in zip(original,ps) if u!=v]
             row["changes"]=len(pairs)
             row["changed_words"]=sum(max(i2-i1,j2-j1) for u,v in pairs for tag,i1,i2,j1,j2 in difflib.SequenceMatcher(None,u.split(),v.split(),autojunk=False).get_opcodes() if tag!="equal")
@@ -369,19 +501,25 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
             if jobs and pending:
                 suggestions.extend(pending)
                 save_private()
-            if jobs and failed_ids and not row["changes"]:
+            if jobs and failed_ids and not row["changes"] and not previous_base:
                 # Nothing to keep: publish no CORE, so the document can be tried again.
                 row["status"]="RETRY";row["reason"]="MODEL_TASKS_FAILED_NO_CHANGES"
                 results.append(row);save_report()
                 print(f"LLM {i}/{len(verified)}: RETRY; 0 changes, {row['unhandled_tasks']} unhandled",flush=True)
                 continue
-            out=(b"\xef\xbb\xbf" if b.startswith(b"\xef\xbb\xbf") else b"")+"\n".join(ps).encode("utf-8")
+            out,out_encoding=encode_lines(ps,base_bytes,base_encoding)
             # No reformatting, even when there are no accepted corrections.
-            if not row["changes"] and out!=b:raise ValueError("Unexpected output alteration")
-            with output.open("xb") as f:
-                try:f.write(out);f.flush();os.fsync(f.fileno())
-                except BaseException:
-                    f.close();output.unlink(missing_ok=True);raise
+            if not row["changes"] and out!=base_bytes:raise ValueError("Unexpected output alteration")
+            if previous_base and not row["changes"]:
+                output=base_path
+            else:
+                with output.open("xb") as f:
+                    try:f.write(out);f.flush();os.fsync(f.fileno())
+                    except BaseException:
+                        f.close();output.unlink(missing_ok=True);raise
+            row["output_encoding"]=out_encoding
+            row["output_sha256"]=hashlib.sha256(out).hexdigest()
+            if previous_base:row["previous_core"]=base_path.name
             if python_audit or (jobs and accepted):
                 audit_rows.extend(python_audit)
                 if jobs:audit_rows.extend(accepted)
@@ -391,6 +529,12 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
         except Exception as exc:
             connection_lost=connection_lost or isinstance(exc,OSError)
             row["status"]="ERROR";row["error"]=type(exc).__name__
+            if previous_base:
+                row["failed_details"]=[{"line":n,"code":"RETRY_DOCUMENT_ERROR"} for n in sorted(jobs)]
+                row["output"]=previous_base[0].name
+                row["output_sha256"]=hashlib.sha256(previous_base[1]).hexdigest()
+                row["output_encoding"]=previous_base[2]
+                row["changes"]=0
             if type(exc) is ValueError and str(exc) in SAFE_ERRORS:row["reason"]=str(exc)
         results.append(row);save_report()
         print(f"LLM {i}/{len(verified)}: {row['status']}; {row['changes']} changes, {row['unhandled_tasks']} unhandled",flush=True)
@@ -401,6 +545,8 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
     # A completed run can include invalid cached responses, so retry afresh.
     if journal_path is not None and plain(journal_path) and not connection_lost:journal_path.unlink(missing_ok=True)
     save_report()
+    print("LLM SUMMARY: "+json.dumps(result_summary(results),ensure_ascii=True),flush=True)
+    print("PODSUMOWANIE: "+polish_summary(result_summary(results)),flush=True)
     print(f"LLM COMPLETE: {len(results)} documents, {sum(x['changes'] for x in results if x.get('output'))} changes, {unmatched} blocked. Report: {output_report.name}",flush=True)
     return 2 if incomplete else 0
 
@@ -408,8 +554,9 @@ def main():
     a=argparse.ArgumentParser();a.add_argument("folder");a.add_argument("--model",default=DEFAULT_MODEL);a.add_argument("--limit",type=float,default=5);a.add_argument("--threads",type=int,choices=(1,2,4),default=2)
     a.add_argument("--audit",action="store_true",help="Local CSV of accepted changes; use only in a local test folder.")
     a.add_argument("--python-only",action="store_true");a.add_argument("--plan",action="store_true",help="Read-only plan, includes existing CORE documents")
+    a.add_argument("--retry",action="store_true",help="Retry only failed tasks from last completed report")
     x=a.parse_args()
-    try:return run(x.folder,x.model,x.limit,x.threads,audit=x.audit,python_only=x.python_only,plan_only=x.plan)
+    try:return run(x.folder,x.model,x.limit,x.threads,audit=x.audit,python_only=x.python_only,plan_only=x.plan,retry_only=x.retry)
     except (OSError,ValueError,RuntimeError,KeyError) as e:
         print("UWAGA: "+str(e),flush=True);return 2
 

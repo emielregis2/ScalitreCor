@@ -40,6 +40,10 @@ def czytaj(p):
     """Zwraca (tekst, kodowanie, sha256 bajtów)."""
     with open(p, "rb") as f:
         b = f.read()
+    import codecs
+    for bom,k in ((codecs.BOM_UTF32_LE,"utf-32-le"),(codecs.BOM_UTF32_BE,"utf-32-be"),(codecs.BOM_UTF16_LE,"utf-16-le"),(codecs.BOM_UTF16_BE,"utf-16-be")):
+        if b.startswith(bom):
+            return b[len(bom):].decode(k,errors="strict"),k,hashlib.sha256(b).hexdigest()
     for k in ("utf-8-sig", "cp1250" if str(p).lower().endswith(" pl.txt") else "cp1252"):
         try:
             return b.decode(k), k, hashlib.sha256(b).hexdigest()

@@ -2,6 +2,7 @@
 from pathlib import Path
 import datetime as dt
 import json
+import hashlib
 import os
 import queue
 import re
@@ -20,13 +21,13 @@ ROOT = Path(__file__).resolve().parent
 SCAL = ROOT / "litert" / "scripts"
 ROZDZIEL = ROOT / "litert-rozdziel" / "scripts"
 DICT = ROOT / "litert-rozdziel" / "poprawki_deepl.txt"
-VERSION = "2026.12.26.1-pre"
+VERSION = "2026.12.26.2-pre"
 WORKFLOW = ROZDZIEL / "przebieg_gui.py"
 DIAGNOSTYKA = ROOT / "diagnostyka" / "diagnostyka_lokalna.py"
 KOREKTA = ROOT / "korekta_llm.py"
 from diagnostyka_runtime import python_diagnostyki
 from llm_runtime import probe as probe_llm
-from korekta_llm import report_scope
+from korekta_llm import report_scope, latest_retry, retry_candidates, polish_summary
 ICON = ROOT / "scalitre.ico"
 sys.dont_write_bytecode = True
 
@@ -295,6 +296,8 @@ class App:
         self.llm_limit=tk.StringVar(value="5")
         self.llm_btn=ttk.Button(llm_row,text="KOREKTA PYTHON + LLM  →  core",style="Primary.TButton",command=self.correct_llm,state="disabled")
         self.llm_btn.pack(side="left",fill="x",expand=True)
+        self.retry_btn=ttk.Button(llm_row,text="Pon\u00f3w nieudane",command=self.retry_llm,state="disabled")
+        self.retry_btn.pack(side="left",padx=(5,0))
         ttk.Label(llm_row,text="LM Studio:").pack(side="left",padx=(8,4))
         ttk.Entry(llm_row,textvariable=self.llm_model,width=25).pack(side="left")
         ttk.Label(llm_row,text="Limit %:").pack(side="left",padx=(8,4))
@@ -565,8 +568,9 @@ class App:
 
     def update_llm_button(self):
         ready=not self.busy
-        if self.llm_btn.instate(["disabled"]) == bool(ready):
-            self.llm_btn.configure(state="normal" if ready else "disabled")
+        for button in (self.llm_btn,self.retry_btn):
+            if button.instate(["disabled"]) == bool(ready):
+                button.configure(state="normal" if ready else "disabled")
 
     def check_llm_runtime(self):
         if not self.llm_probe_running:
@@ -604,6 +608,22 @@ class App:
             self.run(KOREKTA,["--model",model,"--limit",str(limit)],False,"Korekta Python + LLM",folder_override=folder)
         except (OSError,ValueError,KeyError) as exc:
             self.dialogs.showerror("Korekta LLM",str(exc))
+
+    def retry_llm(self):
+        if self.busy:return
+        try:
+            folder=self.selected_folder()
+            raw=(folder/"raport_diagnostyczny.json").read_bytes()
+            p,r=latest_retry(folder,hashlib.sha256(raw).hexdigest())
+            work=retry_candidates(r)
+            if not work:
+                self.dialogs.showinfo("Pon\u00f3w nieudane","Brak zada\u0144 do ponowienia w ostatnim raporcie.")
+                return
+            note=f"Dokumenty do ponowienia: {len(work)}.\n\nTylko nieudane zadania i dokumenty z b\u0142\u0119dem kodowania przed korekt\u0105. Gotowe CORE i teksty wej\u015bciowe nie zostan\u0105 nadpisane. Je\u015bli poprzedni CORE wymaga uzupe\u0142nienia, powstanie jego nowa wersja.\n\nKontynuowa\u0107?"
+            if self.dialogs.askyesno("Pon\u00f3w nieudane",note):
+                self.run(KOREKTA,["--model",self.llm_model.get().strip(),"--limit",str(float(self.llm_limit.get())),"--retry"],False,"Ponowienie nieudanych zada\u0144",folder_override=folder)
+        except (OSError,ValueError,TypeError,KeyError) as exc:
+            self.dialogs.showerror("Pon\u00f3w nieudane",str(exc))
 
     def open_diagnosis(self):
         try:
@@ -705,7 +725,7 @@ class App:
         self.recent = [str(folder)] + [x for x in self.recent if x != str(folder)][:11]
         self.combo["values"] = self.recent
         self.busy = True
-        for b in (self.scal_btn, self.sep_btn, self.llm_btn, self.tools_btn, self.repair_btn, self.import_btn):
+        for b in (self.scal_btn, self.sep_btn, self.llm_btn, self.retry_btn, self.tools_btn, self.repair_btn, self.import_btn):
             b.configure(state="disabled")
         self.warning_lines = []
         self.repair_status.set("Operacja w toku…")
@@ -739,6 +759,9 @@ class App:
                             stats["verified"] = True
                         if row.startswith("TOLERANCJA: zaakceptowano"):
                             stats["repair"] = "Rozbieżności zaakceptowane. Raport i tłumaczenia są w katalogu roboczym."
+                        if row.startswith("LLM SUMMARY: "):
+                            try:stats["llm_summary"]=json.loads(row[len("LLM SUMMARY: "):])
+                            except (ValueError,TypeError):pass
                         if row.startswith("LLM COMPLETE:"):
                             stats["llm_complete"] = True
                         if row.startswith("NAPRAWA:"):
@@ -780,6 +803,8 @@ class App:
             elif rc in (0, 2) and script == KOREKTA and stats.get("llm_complete"):
                 if log_path is not None:log_path.unlink(missing_ok=True)
                 stats["repair"]=("Korekta LLM zako\u0144czona. Wyniki i raport w katalogu roboczym." if rc == 0 else "Korekta LLM zako\u0144czona cz\u0119\u015bciowo. Pomini\u0119te zadania i przyczyny opisano w automatycznym raporcie.")
+                if stats.get("llm_summary"):
+                    stats["repair"]=polish_summary(stats["llm_summary"])
             elif script == WORKFLOW and ("--rozdziel" in args or "--wczytaj" in args):
                 self.events.put(("line","Kopie i log pozostają do czasu potwierdzenia pełnego zakończenia.\n"))
         except Exception as exc:
@@ -827,6 +852,10 @@ class App:
                         parts.append(f"Czkawka: {a} poprawiono, {b} do przeglądu")
                     if stats["series"] is not None:
                         parts.append(f"Do DeepL: {stats['series']} serii")
+                    if stats.get("llm_summary"):
+                        ls=stats["llm_summary"]
+                        parts=[f"Czas: {stats['seconds']} s",f"CORE: {ls['core']}",f"Poprawki: {ls['changes']}",f"Wstrzymane: {ls['blocked']}",f"Nieudane zadania: {ls['failed']}"]
+                        if ls["reasons"]:self.warning_lines.append(polish_summary(ls))
                     self.summary.set("  |  ".join(parts))
                     self.repair_status.set(stats["repair"] or ("Operacja zakończona." if rc == 0 else
                         "Sprawdź ostrzeżenia. Jeśli posiadasz poprawione pliki, wczytaj je ponownie."))
