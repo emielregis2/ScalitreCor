@@ -27,7 +27,7 @@ def main():
             until=time.monotonic()+120
             found=None
             while time.monotonic()<until and proc.poll() is None:
-                for j in f.glob("_Scalitre_llm_dziennik_*.jsonl"):
+                for j in (f/"org").glob("_Scalitre_llm_dziennik_*.jsonl"):
                     if j.stat().st_size:
                         try:
                             first=json.loads(j.read_text(encoding="utf-8").splitlines()[0])
@@ -46,7 +46,7 @@ def main():
         try:rc=proc.wait(timeout=240)
         finally:
             if proc.poll() is None:proc.kill();proc.wait()
-    reports=sorted(f.glob("raport_korekty_llm_*.json"))
+    reports=sorted((f/"org").glob("raport_korekty_llm.json"))
     result=json.loads(reports[-1].read_text(encoding="utf-8"))
     hits=sum(x.get("engine_stats",{}).get("model",{}).get("z_dziennika",0) for x in result["documents"])
     print("REAL_RESUME","rc",rc,"hits",hits,"core",target.exists(),"changes",sum(x.get("changes",0) for x in result["documents"]),flush=True)

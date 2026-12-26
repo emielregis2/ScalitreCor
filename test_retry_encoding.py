@@ -16,7 +16,7 @@ def setup_report(root,docs,rows):
     data={'program':K.SIGNATURE,'format':'1.0','stan':'DIAGNOSTYKA_ZAKONCZONA','podsumowanie':{'slow_pl':164*len(docs)},'dokumenty':docs}
     raw=json.dumps(data).encode();(root/K.REPORT).write_bytes(raw)
     (root/'raport_korekty_llm_20000101-000000-000000.json').write_text(json.dumps({'program':'ScalitreCor.KOREKTA','status':'PRE_RELEASE_PARTIAL','diagnostic_sha256':sha(raw),'documents':rows}),encoding='utf-8')
-def get_report(p):return json.loads(sorted(p.glob('raport_korekty_llm_*.json'))[-1].read_bytes())
+def get_report(p):return json.loads(sorted((p/'org').glob('raport_korekty_llm.json'))[-1].read_bytes())
 class Test(unittest.TestCase):
     def test_roundtrip(self):
         for codec,bom in [('utf-8',b''),('utf-8-sig',codecs.BOM_UTF8),('cp1250',b''),('cp1252',b''),('utf-16-le',codecs.BOM_UTF16_LE),('utf-16-be',codecs.BOM_UTF16_BE),('utf-32-le',codecs.BOM_UTF32_LE)]:

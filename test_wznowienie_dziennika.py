@@ -27,10 +27,10 @@ def test():
         with patch.object(K.llm_runtime,"ensure_model",return_value=(True,"fake")),patch("urllib.request.build_opener",return_value=Opener()),patch.object(A,"Klient",Client),patch.object(S,"koryguj",engine):
             assert K.run(f,"fake")==2
             assert not (f/"core"/"A pl_core.txt").exists()
-            assert len(list(f.glob("_Scalitre_llm_dziennik_*.jsonl")))==1
+            assert len(list((f/"org").glob("_Scalitre_llm_dziennik_*.jsonl")))==1
             assert K.run(f,"fake")==0
             assert (f/"core"/"A pl_core.txt").exists()
-            assert not list(f.glob("_Scalitre_llm_dziennik_*.jsonl"))
+            assert not list((f/"org").glob("_Scalitre_llm_dziennik_*.jsonl"))
         assert p.read_bytes()==b and e.read_bytes()==a
     print("JOURNAL_RESUME_TEST_OK")
 if __name__=="__main__":test()

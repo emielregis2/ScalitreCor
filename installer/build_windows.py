@@ -3,7 +3,7 @@ from pathlib import Path
 import importlib.metadata as md
 import hashlib, os, platform, shutil, subprocess, sys, tempfile, zipfile
 
-VERSION = "2026.12.26.2-pre"
+VERSION = "2026.12.26.3-pre"
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT.parent / "Instalacja"
 DEPS = ("morfeusz2", "numpy", "numba", "llvmlite")
@@ -63,6 +63,7 @@ def main():
         code="import sys,pathlib,tkinter,morfeusz2,numpy,numba; p=pathlib.Path(sys.prefix); assert p==pathlib.Path(sys.executable).parent; assert all(pathlib.Path(m.__file__).is_relative_to(p) for m in (morfeusz2,numpy,numba)); print(tkinter.Tcl().eval('info patchlevel')); assert morfeusz2.Morfeusz().analyse('test'); print('PORTABLE_RUNTIME_OK')"
         run([python,"-I","-B","-c",code],env=env,cwd=stage)
         run([python,"-B",app/"test_gui_workflow.py"],env=env,cwd=app)
+        run([python,"-B",app/"test_publikacja_i_raporty.py"],env=env,cwd=app)
         run([python,"-B",app/"test_retry_encoding.py"],env=env,cwd=app)
         run([python,"-B",app/"test_autostart.py"],env=env,cwd=app)
         run([python,"-B",app/"diagnostyka"/"diagnostyka.py","test"],env=env,cwd=app)

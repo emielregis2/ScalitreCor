@@ -15,7 +15,7 @@ with tempfile.TemporaryDirectory(prefix="scalitrecor_test_") as tmp:
     t=t.replace("I counted 17 books.","Policzyłem 19 książek.").replace("The sun shines.","Słońce świeci.").replace("The cat sat on the mat.","Kot siedział na macie.")
     (d/"WORK_all pl.txt").write_text(t,encoding="utf-8")
     run(g.ROZDZIEL/"rozdziel.py",d,"--tolerancja","1")
-    report=d/"raport_diagnostyczny.json"
+    report=d/"org"/"raport_diagnostyczny.json"
     assert report.is_file(),"No automatic report"
     j=json.loads(report.read_text(encoding="utf-8"))
     assert j["program"]=="ScalitreCor.DIAGNOSTYKA" and not j["zawiera_tresc"] and j["podsumowanie"]["dokumentow"]==2
@@ -27,7 +27,7 @@ with tempfile.TemporaryDirectory(prefix="scalitrecor_test_") as tmp:
     j=json.loads(report.read_text(encoding="utf-8"))
     assert all(r["pliki"]["en"]["sciezka"].startswith("org/") and r["pliki"]["pl"]["nazwa"] for r in j["dokumenty"])
     assert not (d/"core").exists() and not (d/"_scalitre").exists()
-    assert not list(d.glob(".raport_diagnostyczny_*.tmp"))
+    assert not list((d/"org").glob(".raport_diagnostyczny_*.tmp"))
     assert "Policzyłem" not in report.read_text(encoding="utf-8")
     report.write_text("unrelated file",encoding="utf-8")
     run(g.DIAGNOSTYKA,d,"--procesy","1",ok=2)

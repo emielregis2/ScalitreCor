@@ -57,7 +57,7 @@ def test_runner():
         (f/"org"/"B.txt").write_bytes(a+b"stale")
         assert K.run(f,"fake",5,engine=fake)==2
         assert not (f/"core"/"B pl_core.txt").exists()
-        assert any(z.get("reason")=="INVALID_OR_STALE_PAIR" for q in f.glob("raport_korekty_llm_*.json") for z in json.loads(q.read_text())["documents"])
+        assert any(z.get("reason")=="INVALID_OR_STALE_PAIR" for q in (f/"org").glob("raport_korekty_llm.json") for z in json.loads(q.read_text())["documents"])
 if __name__=="__main__":
     test_parser();test_runner();print("V2_INTEGRATION_TEST_OK")
 

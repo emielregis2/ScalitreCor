@@ -13,7 +13,7 @@ with tempfile.TemporaryDirectory() as t:
     b=run(p/"litert-rozdziel/scripts/rozdziel.py","--tolerancja","1")
     assert b.returncode==0,(b.returncode,b.stdout[-500:],b.stderr[-500:])
     assert (d/"org/A.txt").exists() and (d/"A pl.txt").exists()
-    j=json.loads((d/"raport_diagnostyczny.json").read_text(encoding="utf-8"))
+    j=json.loads((d/"org"/"raport_diagnostyczny.json").read_text(encoding="utf-8"))
     assert j["stan"]=="NIEPELNY" and j["podsumowanie"]["bledy_techniczne"]>0
     assert j["dokumenty"][0]["kwalifikacja_llm"]=="WSTRZYMANE"
 print("BASIC_OFFLINE_WITHOUT_MORFEUSZ_NUMBA_OK")

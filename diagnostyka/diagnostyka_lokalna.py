@@ -6,6 +6,8 @@ os.environ.setdefault("NUMBA_NUM_THREADS","1")
 if os.environ.get("LOCALAPPDATA"):
     os.environ.setdefault("NUMBA_CACHE_DIR",str(Path(os.environ["LOCALAPPDATA"])/"ScalitreCorAI"/"numba_cache"))
 import diagnostyka as D
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+import raporty_lokalne as R
 REPORT="raport_diagnostyczny.json"
 SIGNATURE="ScalitreCor.DIAGNOSTYKA"
 def ordinary(p):
@@ -45,7 +47,8 @@ def auto_workers():
         except Exception:pass
     return max(1,min(n,os.cpu_count() or 1))
 def atomic_report(folder,data):
-    target=folder/REPORT
+    report_dir=R.org(folder,create=True)
+    target=report_dir/REPORT
     if target.exists() or target.is_symlink():
         if not ordinary(target) or not target.is_file():raise ValueError("Raport nie jest zwykłym plikiem")
         try:old=json.loads(target.read_text(encoding="utf-8"))
@@ -53,11 +56,15 @@ def atomic_report(folder,data):
         if old.get("program")!=SIGNATURE:raise ValueError("Raport nie należy do ScalitreCor; nie nadpisuję")
     tmp=None
     try:
-        with tempfile.NamedTemporaryFile(mode="w",encoding="utf-8",newline="\n",dir=folder,prefix=".raport_diagnostyczny_",suffix=".tmp",delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w",encoding="utf-8",newline="\n",dir=report_dir,prefix=".raport_diagnostyczny_",suffix=".tmp",delete=False) as f:
             tmp=Path(f.name);json.dump(data,f,ensure_ascii=False,indent=1);f.write("\n");f.flush();os.fsync(f.fileno())
         os.replace(tmp,target)
     finally:
         if tmp is not None and tmp.exists():tmp.unlink()
+    legacy=folder/REPORT
+    if R.known(legacy,SIGNATURE):
+        try:legacy.unlink()
+        except OSError:pass
     return target
 def run(folder,processes=None):
     folder=Path(folder).resolve(strict=True)

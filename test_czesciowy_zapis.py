@@ -39,9 +39,9 @@ class Zapis(unittest.TestCase):
         s.assertEqual((s.f / "A pl.txt").read_bytes(), s.b); s.assertEqual((s.f / "org/A.txt").read_bytes(), s.a)
         A.Klient, urllib.request.build_opener = s.k, s.o; K.llm_runtime.ensure_model=s.ensure; s.t.cleanup()
     def biegnij(s):
-        kod = K.run(s.f, "m", 5, 2, audit=True); p = sorted(s.f.glob("raport_korekty_llm_*.json"))[-1].read_text(encoding="utf-8"); return kod, json.loads(p), p
+        kod = K.run(s.f, "m", 5, 2, audit=True); p = sorted((s.f/"org").glob("raport_korekty_llm.json"))[-1].read_text(encoding="utf-8"); return kod, json.loads(p), p
     def core(s): p = s.f / "core/A pl_core.txt"; return p.read_bytes() if p.exists() else None
-    def csvy(s): return [p.read_text(encoding="utf-8-sig") for p in s.f.glob("ocena_*.csv")]
+    def csvy(s): return [p.read_text(encoding="utf-8-sig") for p in (s.f/"org").glob("ocena_*.csv")]
     def test_bez_bledow(s):
         kod, r, _ = s.biegnij(); s.assertEqual((kod, r["documents"][0]["status"], r["documents"][0]["changes"]), (0, "CORE_PRE_RELEASE", 2)); s.assertEqual(s.core(), s.b.replace("Oprzeł".encode(), "Oparł".encode()).replace(b"otwarty", b"otwarte"))
     def test_nieudane_zadanie_nie_kasuje_innych_zmian(s):

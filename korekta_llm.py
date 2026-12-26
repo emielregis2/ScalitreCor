@@ -1,6 +1,7 @@
 """ScalitreCor pre-release: targeted correction using the local diagnostic report."""
 import argparse, csv, datetime, difflib, hashlib, json, os, re, sys, tempfile, time
 import llm_runtime
+import raporty_lokalne as R
 import codecs
 from pathlib import Path
 from collections import Counter
@@ -49,15 +50,85 @@ def checked_path(folder, value, kind):
     if not q.is_file() or not plain(q) or not plain(q.parent):raise ValueError("Source unavailable")
     return q
 
-def read_document(folder, d):
+def read_document(folder, d, previous=None):
     f=d["pliki"]
     en=checked_path(folder,f["en"]["sciezka"],"en")
     pl=checked_path(folder,f["pl"]["sciezka"],"pl")
     if not pl.name.lower().endswith(" pl.txt") or en.name.casefold()!=(pl.name[:-7]+".txt").casefold():
         raise ValueError("Invalid EN/PL pair")
     a,b=en.read_bytes(),pl.read_bytes()
-    if any(hashlib.sha256(x).hexdigest()!=f[k]["sha256"] for k,x in (("en",a),("pl",b))):raise ValueError("Stale diagnostic report")
+    if hashlib.sha256(a).hexdigest()!=f["en"]["sha256"]:raise ValueError("Stale diagnostic report")
+    if hashlib.sha256(b).hexdigest()!=f["pl"]["sha256"]:
+        # Published PL may differ from the diagnostic snapshot. Only the exact
+        # recorded CORE output and byte-identical archived snapshot qualify.
+        previous=previous or {}
+        if hashlib.sha256(b).hexdigest()!=previous.get("output_sha256"):raise ValueError("Stale diagnostic report")
+        backup=technical_backup(folder,pl,f["pl"]["sha256"])
+        if not backup.is_file() or not plain(backup):raise ValueError("Missing original PL backup")
+        b=backup.read_bytes()
+        if hashlib.sha256(b).hexdigest()!=f["pl"]["sha256"]:raise ValueError("Stale diagnostic report")
     return en,pl,a,b
+
+def technical_backup(folder,pl,digest,create=False):
+    tech=folder/"tech"
+    if not plain(tech) or (tech.exists() and not tech.is_dir()):raise ValueError("Invalid tech folder")
+    if create:tech.mkdir(exist_ok=True)
+    simple=tech/pl.name
+    if not plain(simple):raise ValueError("Invalid technical backup")
+    if not simple.exists() or (simple.is_file() and hashlib.sha256(simple.read_bytes()).hexdigest()==digest):
+        return simple
+    version=tech/(pl.stem+"_"+digest+".txt")
+    if not plain(version) or (version.exists() and not version.is_file()):raise ValueError("Invalid technical backup")
+    return version
+
+def replace_translation(folder,pl,baseline,current,corrected):
+    """Archive the diagnostic PL bytes before an atomic, validated publication."""
+    if not plain(pl) or not pl.is_file() or pl.read_bytes()!=current:raise ValueError("Input changed during processing")
+    if current==corrected:return None
+    digest=hashlib.sha256(baseline).hexdigest()
+    backup=technical_backup(folder,pl,digest,create=True)
+    if not backup.exists():
+        with backup.open("xb") as f:
+            try:f.write(baseline);f.flush();os.fsync(f.fileno())
+            except BaseException:
+                f.close();backup.unlink(missing_ok=True);raise
+    if backup.read_bytes()!=baseline:raise ValueError("Invalid technical backup")
+    tmp=None
+    try:
+        # Same volume; never truncate the live file.
+        with tempfile.NamedTemporaryFile(dir=folder,prefix=".Scalitre_publish_",suffix=".tmp",delete=False) as f:
+            tmp=Path(f.name);f.write(corrected);f.flush();os.fsync(f.fileno())
+        if not plain(pl) or pl.read_bytes()!=current:raise ValueError("Input changed during processing")
+        def checked_replace(src,dst):
+            if not plain(dst) or dst.read_bytes()!=current:raise ValueError("Input changed during processing")
+            os.replace(src,dst)
+        atomic_replace_retry(tmp,pl,replace=checked_replace)
+        if pl.read_bytes()!=corrected:raise ValueError("Unexpected output alteration")
+    finally:
+        if tmp is not None:tmp.unlink(missing_ok=True)
+    return backup.name
+
+def recover_publication(folder, row):
+    pl=folder/row["file"]
+    old=row.get("publication_before_sha256")
+    new=row.get("output_sha256")
+    if Path(row["file"]).name!=row["file"] or not row["file"].lower().endswith(" pl.txt") or not plain(pl):raise ValueError("Invalid publication path")
+    name=row["output"]
+    if Path(name).name!=name or not name.endswith("_core.txt"):raise ValueError("Invalid publication output")
+    core=folder/"core"/name
+    if not plain(core) or not plain(core.parent):raise ValueError("Invalid CORE")
+    out=core.read_bytes()
+    if hashlib.sha256(out).hexdigest()!=new:raise ValueError("Invalid CORE hash")
+    before=pl.read_bytes();h=hashlib.sha256(before).hexdigest()
+    digest=row["publication_original_sha256"]
+    backup=technical_backup(folder,pl,digest)
+    if h==new:
+        if not backup.is_file() or hashlib.sha256(backup.read_bytes()).hexdigest()!=digest:raise ValueError("Missing publication backup")
+        return backup.name
+    if h!=old:raise ValueError("Input changed during processing")
+    baseline=before if h==digest else backup.read_bytes()
+    if hashlib.sha256(baseline).hexdigest()!=digest:raise ValueError("Invalid technical backup")
+    return replace_translation(folder,pl,baseline,before,out)
 
 def encoding_for(raw,declared=None):
     """Use the diagnostic codec and exact BOM. Never decode with replacement."""
@@ -86,13 +157,13 @@ def encode_lines(lines,raw,declared=None):
 
 def latest_retry(folder,report_hash):
     """Pick only a completed report for the exact same diagnostic snapshot."""
-    for p in sorted(folder.glob("raport_korekty_llm_*.json"),key=lambda x:x.name,reverse=True):
-        if not plain(p) or not p.is_file():continue
-        try:r=json.loads(p.read_bytes())
-        except (OSError,ValueError):continue
-        if r.get("program")!="ScalitreCor.KOREKTA" or r.get("diagnostic_sha256")!=report_hash:continue
-        if r.get("status") not in ("PRE_RELEASE_PARTIAL","PRE_RELEASE_COMPLETE","NO_NEW_DOCUMENTS"):continue
-        return p,r
+    candidates=R.correction_reports(folder,report_hash)
+    candidates=[(p,r) for p,r in candidates if r.get("status") in ("PRE_RELEASE_PARTIAL","PRE_RELEASE_COMPLETE","NO_NEW_DOCUMENTS") or (r.get("schema")==2 and r.get("status")=="PRE_RELEASE")]
+    if candidates:
+        rows=[]
+        for p,r in candidates:rows=R.merge_rows(rows,r.get("documents",[]))
+        p,r=candidates[-1]
+        return p,{**r,"documents":rows}
     raise ValueError("Brak zakonczonego raportu korekty zgodnego z aktualna diagnostyka.")
 
 def retry_candidates(report):
@@ -102,7 +173,9 @@ def retry_candidates(report):
         if not isinstance(name,str) or not name:continue
         status=row.get("status")
         failed={x["line"] for x in row.get("failed_details",[]) if isinstance(x,dict) and type(x.get("line")) is int and x["line"]>0}
-        if status in ("ERROR","WAITING_LLM") and row.get("task_lines") and not row.get("output"):
+        if row.get("publication") in ("PREPARED","FAILED"):
+            result[name.casefold()]=(row,failed or None)
+        elif status in ("ERROR","WAITING_LLM") and row.get("task_lines") and not row.get("output"):
             # No CORE was published: the entire previously selected transaction failed.
             lines={x for x in row["task_lines"] if type(x) is int and x>0}
             if lines:result[name.casefold()]=(row,lines)
@@ -126,7 +199,7 @@ def result_summary(rows):
             "blocked":sum(x.get("status") in ("SKIPPED","ERROR","WAITING_LLM") for x in rows),
             "failed":sum(x.get("failed_tasks",0) for x in rows),
             "pending":sum(x.get("propozycje_odlozone",0) for x in rows),
-            "retry_docs":len(retry_candidates({"documents":rows})),"reasons":dict(reasons)}
+            "published":sum(x.get("publication")=="PUBLISHED" for x in rows),"publication_failed":sum(x.get("publication") in ("FAILED","PREPARED") for x in rows),"retry_docs":len(retry_candidates({"documents":rows})),"reasons":dict(reasons)}
 
 def polish_summary(stats):
     labels={"ENCODING_INVALID":"kodowanie tekstu","INVALID_OR_STALE_PAIR":"nieaktualna lub niepoprawna para",
@@ -137,6 +210,8 @@ def polish_summary(stats):
             "OTHER_FORMAT_ERROR":"inny błąd formatu","RESIDUAL_TASKS_NOT_PUBLISHED":"oczekuje na LLM",
             "RETRY_BASE_MISMATCH":"zmieniony CORE lub pozycja zadania","RETRY_LINE_UNAVAILABLE":"brak pozycji zadania"}
     text=f"CORE: {stats['core']} | Poprawki: {stats['changes']} | Bez zadań: {stats['no_tasks']} | Gotowe wcześniej: {stats['existing']} | Wstrzymane: {stats['blocked']} | Nieudane zadania: {stats['failed']} | Propozycje: {stats['pending']}."
+    if stats.get("published"):text+=f" Zaktualizowano tlumaczenia: {stats['published']}."
+    if stats.get("publication_failed"):text+=f" Nieudana publikacja: {stats['publication_failed']}."
     if stats["reasons"]:text+=" Przyczyny: "+", ".join(f"{labels.get(k,k)}: {v}" for k,v in sorted(stats["reasons"].items()))+"."
     if stats["retry_docs"]:text+=f" Do ponowienia: {stats['retry_docs']} dokumentów."
     return text
@@ -243,40 +318,63 @@ def prepare(d,es,ps,dictionary):
         jobs,skipped=targets(d,es,updated)
     return updated,edits,jobs,skipped
 
-def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False,plan_only=False,retry_only=False):
+def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False,plan_only=False,retry_only=False,publish=False):
     folder=Path(folder).resolve(strict=True)
-    rp=folder/REPORT
+    rp=R.diagnostic(folder)
     if not rp.is_file() or not plain(rp):raise ValueError("Missing diagnostic report; run DIAGNOSTYKA first.")
+    if not plan_only and rp.parent==folder and R.known(rp,SIGNATURE):
+        dest=R.org(folder,create=True)/REPORT
+        if not dest.exists():
+            atomic_replace_retry(rp,dest)
+            rp=dest
     raw=rp.read_bytes()
     report_hash=hashlib.sha256(raw).hexdigest()
     report=json.loads(raw)
     estimate=report_scope(report)
     if not 0<limit<=20:raise ValueError("Invalid threshold")
     docs=report["dokumenty"];words=estimate["words"]
-    retry_report=None;retry={};retry_base={}
+    retry_report=None;retry={};retry_base={};previous_rows=[]
+    previous_reports=R.correction_reports(folder,report_hash)
+    for _,old in previous_reports:previous_rows=R.merge_rows(previous_rows,old.get('documents',[]))
+    publish=publish and not audit
+    recovered_publications=0
+    if publish and not plan_only:
+        for old_row in previous_rows:
+            if old_row.get("publication") not in ("PREPARED","FAILED"):continue
+            try:
+                old_row["tech_backup"]=recover_publication(folder,old_row)
+                old_row["publication"]="PUBLISHED"
+                recovered_publications+=1
+            except (OSError,ValueError,KeyError) as exc:
+                old_row["publication"]="FAILED"
+                print("UWAGA: ponowienie publikacji zablokowane: "+type(exc).__name__,flush=True)
+    if recovered_publications:print(f"PUBLIKACJA: wznowiono {recovered_publications} plikow bez modelu.",flush=True)
+    previous_by_name={r["file"].casefold():r for r in previous_rows if isinstance(r.get("file"),str)}
     if retry_only:
         retry_report,previous=latest_retry(folder,report_hash)
-        retry=retry_candidates(previous)
+        retry=retry_candidates({**previous,"documents":previous_rows})
         print(f"PONOWIENIE: {len(retry)} dokumentow z raportu {retry_report.name}",flush=True)
     core=folder/"core"
     if (core.exists() or core.is_symlink()) and (not core.is_dir() or not plain(core)):raise ValueError("Invalid core folder")
     results=[];stamp=datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
-    output_report=folder/f"raport_korekty_llm_{stamp}.json"
+    report_dir=R.org(folder,create=not plan_only)
+    output_report=report_dir/R.CORRECTION
+    if output_report.exists() and not R.known(output_report,"ScalitreCor.KOREKTA"):raise ValueError("Unknown correction report")
     portion=0.0;actual=0;eligible_words=0;requested_actual=0;overall="PRE_RELEASE";deferred_by_doc={};short_exceptions=0
     journal_path=None;connection_lost=False
     suggestions=[];audit_rows=[];py_counts=Counter()
-    proposal_path=folder/f"propozycje_korekty_llm_{stamp}.json"
-    audit_path=folder/f"ocena_korekty_llm_{stamp}.csv"
+    proposal_path=report_dir/f"propozycje_korekty_llm_{stamp}.json"
+    audit_path=report_dir/f"ocena_korekty_llm_{stamp}.csv"
     def save_private():
         nonlocal proposal_path,audit_path
         if suggestions:
-            with tempfile.NamedTemporaryFile(mode="w",encoding="utf-8",dir=folder,prefix=".propozycje_",suffix=".tmp",delete=False) as f:
+            with tempfile.NamedTemporaryFile(mode="w",encoding="utf-8",dir=report_dir,prefix=".propozycje_",suffix=".tmp",delete=False) as f:
                 tmp=Path(f.name);json.dump({"program":"ScalitreCor.PROPOZYCJE","model":model,"diagnostic_sha256":report_hash,"propozycje":suggestions},f,ensure_ascii=False,indent=2);f.flush();os.fsync(f.fileno())
             try:proposal_path=publish_report(tmp,proposal_path)
             finally:tmp.unlink(missing_ok=True)
         if audit and audit_rows:
             fields=["nr","plik","linia","en","pl_przed","pl_po","fragment_przed","fragment_po","dowod","ocena"]
-            with tempfile.NamedTemporaryFile(mode="w",encoding="utf-8-sig",newline="",dir=folder,prefix=".ocena_",suffix=".tmp",delete=False) as f:
+            with tempfile.NamedTemporaryFile(mode="w",encoding="utf-8-sig",newline="",dir=report_dir,prefix=".ocena_",suffix=".tmp",delete=False) as f:
                 tmp=Path(f.name);writer=csv.DictWriter(f,fieldnames=fields,delimiter=";");writer.writeheader()
                 def cell(v):return chr(39)+v if isinstance(v,str) and v.lstrip().startswith(("=","+","-","@")) else v
                 for i,r in enumerate(audit_rows,1):writer.writerow({"nr":i,**{k:cell(v) for k,v in r.items()}})
@@ -285,7 +383,8 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
             finally:tmp.unlink(missing_ok=True)
     def save_report():
         nonlocal output_report
-        payload={"program":"ScalitreCor.KOREKTA","status":overall,"model":model,"diagnostic_sha256":report_hash,
+        aggregate=R.merge_rows(previous_rows,results)
+        payload={"schema":2,"run_id":stamp,"program":"ScalitreCor.KOREKTA","status":overall,"model":model,"diagnostic_sha256":report_hash,
                  "scope_pct":round(portion,4),"scope_words":actual,"diagnosed_words":words,"eligible_words":eligible_words,
                  "corpus_scope_pct":round(100*actual/max(1,words),4),"requested_words":requested_actual,
                  "deferred_tasks":sum(deferred_by_doc.values()),"short_document_exceptions":short_exceptions,
@@ -297,18 +396,24 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
                  "tryb":"PYTHON_NAJPIERW_2.4",
                  "python_plan":dict(py_counts),
                  "python_changes":sum(x.get("python_changes",0) for x in results if x.get("output")),
-                 "python_only":python_only,"retry_only":retry_only,"retry_from":retry_report.name if retry_report else None,"summary":result_summary(results),"propozycje_odlozone":len(suggestions),
+                 "python_only":python_only,"retry_only":retry_only,"retry_from":retry_report.name if retry_report else None,"summary":result_summary(aggregate),"last_run_summary":result_summary(results),"propozycje_odlozone":len(suggestions),
                  "plik_propozycji":proposal_path.name if proposal_path.exists() else None,
                  "failed_tasks":sum(x.get("failed_tasks",0) for x in results),
                  "plik_oceny_lokalnej":audit_path.name if audit_path.exists() else None,
-                 "documents":results}
-        with tempfile.NamedTemporaryFile(mode="w",encoding="utf-8",dir=folder,prefix=".raport_korekty_",suffix=".tmp",delete=False) as f:
+                 "documents":aggregate,"previous_report_files":[p.name for p,_ in previous_reports]}
+        with tempfile.NamedTemporaryFile(mode="w",encoding="utf-8",dir=report_dir,prefix=".raport_korekty_",suffix=".tmp",delete=False) as f:
             tmp=Path(f.name);json.dump(payload,f,ensure_ascii=False,indent=2);f.flush();os.fsync(f.fileno())
-        try:output_report=publish_report(tmp,output_report)
+        try:output_report=publish_report(tmp,report_dir/R.CORRECTION)
         finally:tmp.unlink(missing_ok=True)
+        if output_report==report_dir/R.CORRECTION and overall!="PRE_RELEASE":
+            for old_path,old_report in R.correction_reports(folder,report_hash):
+                if old_path==output_report:continue
+                if old_report.get("plik_propozycji") or old_report.get("plik_oceny_lokalnej"):continue
+                try:old_path.unlink()
+                except OSError:pass
     for name in ([] if retry_only else report.get("brakujace_pary",[])):
         results.append({"file":name,"status":"SKIPPED","reason":"NO_ORIGINAL","tasks":0,"changes":0})
-    verified=[]
+    verified=[];root_bytes={}
     dictionary=Dictionary()
     seen=set()
     for d in docs:
@@ -318,7 +423,14 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
         if d.get("kwalifikacja_llm")!="KANDYDAT_DO_WERYFIKACJI":
             row["reason"]="DIAGNOSTIC_HOLD";results.append(row);continue
         try:
-            en,pl,a,b=read_document(folder,d)
+            old_row=previous_by_name.get(str(row["file"]).casefold(),{})
+            if old_row.get("publication") in ("PREPARED","FAILED"):
+                results.append(old_row);continue
+            en,pl,a,b=read_document(folder,d,old_row)
+            root_bytes[pl.name]=pl.read_bytes()
+            # Recheck the live snapshot after reading the archived baseline.
+            if root_bytes[pl.name]!=b and hashlib.sha256(root_bytes[pl.name]).hexdigest()!=old_row.get("output_sha256"):
+                raise ValueError("Input changed during processing")
             key=pl.name.casefold()
             if key in seen:raise ValueError("Duplicate diagnostic pair")
             seen.add(key)
@@ -401,7 +513,7 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
         print("LLM SUMMARY: "+json.dumps(result_summary(results),ensure_ascii=True),flush=True)
         print("PODSUMOWANIE: "+polish_summary(result_summary(results)),flush=True)
         print(f"LLM COMPLETE: no new documents. Report: {output_report.name}",flush=True)
-        return 2 if any(x["status"]=="SKIPPED" for x in results) else 0
+        return 2 if any(x["status"]=="SKIPPED" or x.get("publication") in ("FAILED","PREPARED") for x in results) else 0
     real_engine=engine is None
     if real_engine and not python_only and any(x[7] for x in verified):
         from korekta import autonom, szybka
@@ -411,7 +523,9 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
         if not python_only and any(x[7] for x in verified):
             engine_hash=hashlib.sha256(Path(autonom.__file__).read_bytes()+Path(szybka.__file__).read_bytes()+Path(__file__).with_name("korekta").joinpath("deterministyczna.py").read_bytes()).hexdigest()
             journal_key=hashlib.sha256((report_hash+"|"+model+"|"+engine_hash+("|retry|"+retry_report.name if retry_report else "")).encode()).hexdigest()[:24]
-            journal_path=folder/f"_Scalitre_llm_dziennik_{journal_key}.jsonl"
+            journal_path=report_dir/f"_Scalitre_llm_dziennik_{journal_key}.jsonl"
+            legacy_journal=folder/journal_path.name
+            if not journal_path.exists() and legacy_journal.is_file() and plain(legacy_journal):atomic_replace_retry(legacy_journal,journal_path)
             if not plain(journal_path) or (journal_path.exists() and not journal_path.is_file()):raise ValueError("Invalid local LLM journal")
         client=autonom.Klient("http://127.0.0.1:1234",dziennik=journal_path)
         def engine(items,document_words):
@@ -486,7 +600,7 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
                         accepted.append({"plik":pl.name,"linia":int(ln),"en":j["en"],"pl_przed":j["pl"],"pl_po":corrected.get(ln,j["pl"]),"fragment_przed":w["old"],"fragment_po":w["new"],"dowod":w.get("dowod") or "kontrola formy","ocena":""})
                 row["propozycje_odlozone"]=len(pending)
                 row["decisions"]=[{"line":w.get("id"),"type":w.get("typ"),"status":w.get("stan")} for w in decisions]
-            if en.read_bytes()!=a or pl.read_bytes()!=b:raise ValueError("Input changed during processing")
+            if en.read_bytes()!=a or pl.read_bytes()!=root_bytes[pl.name]:raise ValueError("Input changed during processing")
             original=text_lines(b,d["pliki"]["pl"].get("kodowanie"))
             base_bytes=b;base_encoding=d["pliki"]["pl"].get("kodowanie")
             if previous_base:
@@ -526,6 +640,21 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
                 save_private()
             row["status"]="REVIEW" if row["unhandled_tasks"] or row.get("propozycje_odlozone",0) else ("CORE_PYTHON" if not jobs else "CORE_PRE_RELEASE")
             row["output"]=output.name
+            if publish and row["changes"] and out!=root_bytes[pl.name]:
+                row.update(publication="PREPARED",
+                           publication_before_sha256=hashlib.sha256(root_bytes[pl.name]).hexdigest(),
+                           publication_original_sha256=hashlib.sha256(b).hexdigest())
+                # Persist the verified CORE before changing the live translation,
+                # so an interruption can be recovered without a model call.
+                results.append(row)
+                try:
+                    save_report()
+                    row["tech_backup"]=replace_translation(folder,pl,b,root_bytes[pl.name],out)
+                    row["publication"]="PUBLISHED"
+                except (OSError,ValueError) as exc:
+                    row["publication"]="FAILED"
+                    row["publication_error"]=type(exc).__name__
+                finally:results.pop()
         except Exception as exc:
             connection_lost=connection_lost or isinstance(exc,OSError)
             row["status"]="ERROR";row["error"]=type(exc).__name__
@@ -539,7 +668,7 @@ def run(folder,model,limit=5.0,watki=2,engine=None,audit=False,python_only=False
         results.append(row);save_report()
         print(f"LLM {i}/{len(verified)}: {row['status']}; {row['changes']} changes, {row['unhandled_tasks']} unhandled",flush=True)
     unmatched=sum(x["status"]=="SKIPPED" for x in results)
-    incomplete=unmatched or any(x["status"] in ("ERROR","REVIEW","RETRY","WAITING_LLM") for x in results)
+    incomplete=unmatched or any(x["status"] in ("ERROR","REVIEW","RETRY","WAITING_LLM") or x.get("publication") in ("FAILED","PREPARED") for x in results)
     overall="PRE_RELEASE_PARTIAL" if incomplete else "PRE_RELEASE_COMPLETE"
     # Keep the cache only if the run was interrupted before reaching this point.
     # A completed run can include invalid cached responses, so retry afresh.
@@ -556,7 +685,7 @@ def main():
     a.add_argument("--python-only",action="store_true");a.add_argument("--plan",action="store_true",help="Read-only plan, includes existing CORE documents")
     a.add_argument("--retry",action="store_true",help="Retry only failed tasks from last completed report")
     x=a.parse_args()
-    try:return run(x.folder,x.model,x.limit,x.threads,audit=x.audit,python_only=x.python_only,plan_only=x.plan,retry_only=x.retry)
+    try:return run(x.folder,x.model,x.limit,x.threads,audit=x.audit,python_only=x.python_only,plan_only=x.plan,retry_only=x.retry,publish=True)
     except (OSError,ValueError,RuntimeError,KeyError) as e:
         print("UWAGA: "+str(e),flush=True);return 2
 

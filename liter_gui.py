@@ -16,12 +16,13 @@ from themed_dialogs import Dialogs
 from tkinter.scrolledtext import ScrolledText
 from rounded_theme import use_rounded_theme
 import zipfile
+import raporty_lokalne as R
 
 ROOT = Path(__file__).resolve().parent
 SCAL = ROOT / "litert" / "scripts"
 ROZDZIEL = ROOT / "litert-rozdziel" / "scripts"
 DICT = ROOT / "litert-rozdziel" / "poprawki_deepl.txt"
-VERSION = "2026.12.26.2-pre"
+VERSION = "2026.12.26.3-pre"
 WORKFLOW = ROZDZIEL / "przebieg_gui.py"
 DIAGNOSTYKA = ROOT / "diagnostyka" / "diagnostyka_lokalna.py"
 KOREKTA = ROOT / "korekta_llm.py"
@@ -294,7 +295,7 @@ class App:
         llm_row.pack(fill="x", pady=(5,2))
         self.llm_model=tk.StringVar(value="gemma-4-26b-a4b-heretic")
         self.llm_limit=tk.StringVar(value="5")
-        self.llm_btn=ttk.Button(llm_row,text="KOREKTA PYTHON + LLM  →  core",style="Primary.TButton",command=self.correct_llm,state="disabled")
+        self.llm_btn=ttk.Button(llm_row,text="KOREKTA PYTHON + LLM  →  PL",style="Primary.TButton",command=self.correct_llm,state="disabled")
         self.llm_btn.pack(side="left",fill="x",expand=True)
         self.retry_btn=ttk.Button(llm_row,text="Pon\u00f3w nieudane",command=self.retry_llm,state="disabled")
         self.retry_btn.pack(side="left",padx=(5,0))
@@ -341,6 +342,7 @@ class App:
         self.log.pack(side="top", fill="both", expand=True, pady=(4,0))
         self.log.configure(state="disabled")
         self.apply_theme(self.dark)
+        self.folder.trace_add('write',self.reset_stage_colors)
         root.after_idle(self.refresh_window_frame)
         root.bind("<Map>", self.on_window_map, add="+")
         root.bind("<Configure>", self.on_window_configure, add="+")
@@ -349,6 +351,11 @@ class App:
         root.after(100, self.poll)
         root.after(200,self.check_llm_runtime)
         self.add("Wybierz katalog roboczy, następnie SCAL lub ROZDZIEL.\nTłumaczenie w DeepL wykonujesz osobno.\n")
+
+    def reset_stage_colors(self,*_):
+        self.scal_btn.configure(style='Card.Primary.TButton')
+        self.sep_btn.configure(style='Card.Primary.TButton')
+        self.llm_btn.configure(style='Primary.TButton')
 
     def refresh_window_frame(self):
         if os.name == "nt" and self.root.state() != "iconic":
@@ -423,13 +430,16 @@ class App:
         style.configure("TButton", background=p["bg"], foreground=p["text"], bordercolor=p["border"], borderwidth=0, font=("Segoe UI", 10), padding=(12, 8))
         style.map("TButton", background=[("disabled", p["bg"]), ("active", p["bg"])],
                   foreground=[("disabled", p["disabled_text"])])
-        for name, color, hover in (("Primary.TButton","accent","accent_hover"),("Split.TButton","split","split_hover")):
+        p.update(success="#207b43",success_hover="#298e51")
+        for name, color, hover in (("Primary.TButton","accent","accent_hover"),("Split.TButton","split","split_hover"),("Success.TButton","success","success_hover")):
             style.configure(name, background=p["bg"], foreground="#ffffff", bordercolor=p[color],
                             font=("Segoe UI", 12, "bold"), padding=(16, 9))
             style.map(name, background=[("disabled",p["bg"]),("active",p["bg"])],
                       foreground=[("disabled",p["disabled_text"]),("!disabled","#ffffff")])
         style.configure("Card.Primary.TButton",background=p["field"])
         style.map("Card.Primary.TButton",background=[("disabled",p["field"]),("active",p["field"])])
+        style.configure("Card.Success.TButton",background=p["field"])
+        style.map("Card.Success.TButton",background=[("disabled",p["field"]),("active",p["field"])])
         style.configure("Window.TButton", background=p["header"], foreground=p["text"],
                         font=("Segoe UI", 13), padding=(7, 3), borderwidth=0)
         style.map("Window.TButton", background=[("active", p["header"])])
@@ -519,7 +529,7 @@ class App:
     def open_state(self):
         try:
             folder=self.selected_folder()
-            self.safe_open(folder)
+            self.safe_open(R.org(folder,create=True))
         except (OSError,ValueError) as exc:
             self.dialogs.showerror("ScalitreCor",str(exc))
 
@@ -588,12 +598,12 @@ class App:
         llm_inactive=not self.llm_available or self.llm_checked_model!=self.llm_model.get().strip()
         try:
             folder=folder if folder is not None else self.selected_folder()
-            report=folder/"raport_diagnostyczny.json"
+            report=R.diagnostic(folder)
             model=self.llm_model.get().strip()
             limit=float(self.llm_limit.get())
             if not report.is_file():
                 if confirmed:raise ValueError("Diagnostyka nie utworzyła raportu.")
-                if self.dialogs.askyesno("Korekta LLM","Brak raportu. Program wykona najpierw diagnostykę, a następnie korektę wskazanych fragmentów w granicach limitu. Utworzy pliki core. Wersja eksperymentalna - tylko testy, jakość korekty niezatwierdzona. Kontynuować?"):
+                if self.dialogs.askyesno("Korekta LLM","Brak raportu. Program wykona najpierw diagnostykę, a następnie korektę wskazanych fragmentów w granicach limitu. Zaktualizuje tylko poprawione PL, zachowując kopie w tech. Wersja eksperymentalna - tylko testy, jakość korekty niezatwierdzona. Kontynuować?"):
                     self.pending_llm=(folder,model,limit)
                     self.run(DIAGNOSTYKA,[],False,"Diagnostyka przed korektą",folder_override=folder)
                     if not self.busy:self.pending_llm=None
@@ -601,7 +611,7 @@ class App:
             j=json.loads(report.read_text(encoding="utf-8"))
             scope=report_scope(j)
             pct=scope["pct"]
-            note=f"Model: {model}\nSzacowany zakres: {pct:.2f}% słów zakwalifikowanych dokumentów; {scope['corpus_pct']:.2f}% całego korpusu\nWstrzymane lub brakujące pary: {scope['held_docs']}\nLimit: {limit:g}% (kolejka priorytetowa, sprawdzana na aktualnych plikach).\n\nTylko potwierdzone problemy z raportu, maksymalnie 4 fragmenty w zapytaniu. Podejrzenia pozostają w raporcie. EN oraz PL nie zostaną zmienione. Wyniki w core, bez nadpisywania. Wersja przedpremierowa.\n\nUruchomić?"
+            note=f"Model: {model}\nSzacowany zakres: {pct:.2f}% słów zakwalifikowanych dokumentów; {scope['corpus_pct']:.2f}% całego korpusu\nWstrzymane lub brakujące pary: {scope['held_docs']}\nLimit: {limit:g}% (kolejka priorytetowa, sprawdzana na aktualnych plikach).\n\nTylko potwierdzone problemy z raportu, maksymalnie 4 fragmenty w zapytaniu. Podejrzenia pozostają w raporcie. EN pozostaje bez zmian. Zweryfikowane poprawki zastąpią PL; kopia DeepL trafi do tech. CORE pozostaje kopią kontrolną. Wersja przedpremierowa.\n\nUruchomić?"
             note=("Najpierw bezpieczne poprawki Python i ponowna diagnostyka. Tylko pozostałe potwierdzone problemy trafiają do LLM.\n\n"+note)
             if llm_inactive:note="Program spr\u00f3buje automatycznie uruchomi\u0107 LM Studio i lokalny model tylko w razie potrzeby. Bez modelu wykona sam\u0105 korekt\u0119 Python.\n\n"+note
             if not confirmed and not self.dialogs.askyesno("Korekta",note):return
@@ -613,13 +623,13 @@ class App:
         if self.busy:return
         try:
             folder=self.selected_folder()
-            raw=(folder/"raport_diagnostyczny.json").read_bytes()
+            raw=R.diagnostic(folder).read_bytes()
             p,r=latest_retry(folder,hashlib.sha256(raw).hexdigest())
             work=retry_candidates(r)
             if not work:
                 self.dialogs.showinfo("Pon\u00f3w nieudane","Brak zada\u0144 do ponowienia w ostatnim raporcie.")
                 return
-            note=f"Dokumenty do ponowienia: {len(work)}.\n\nTylko nieudane zadania i dokumenty z b\u0142\u0119dem kodowania przed korekt\u0105. Gotowe CORE i teksty wej\u015bciowe nie zostan\u0105 nadpisane. Je\u015bli poprzedni CORE wymaga uzupe\u0142nienia, powstanie jego nowa wersja.\n\nKontynuowa\u0107?"
+            note=f"Dokumenty do ponowienia: {len(work)}.\n\nTylko nieudane zadania i dokumenty z b\u0142\u0119dem kodowania przed korekt\u0105. Orygina\u0142y EN i kopia DeepL pozostan\u0105 bez zmian. Udana korekta zaktualizuje PL. Je\u015bli poprzedni CORE wymaga uzupe\u0142nienia, powstanie jego nowa wersja kontrolna.\n\nKontynuowa\u0107?"
             if self.dialogs.askyesno("Pon\u00f3w nieudane",note):
                 self.run(KOREKTA,["--model",self.llm_model.get().strip(),"--limit",str(float(self.llm_limit.get())),"--retry"],False,"Ponowienie nieudanych zada\u0144",folder_override=folder)
         except (OSError,ValueError,TypeError,KeyError) as exc:
@@ -627,7 +637,7 @@ class App:
 
     def open_diagnosis(self):
         try:
-            self.safe_open(self.selected_folder() / "raport_diagnostyczny.json")
+            self.safe_open(R.diagnostic(self.selected_folder()))
         except (OSError, ValueError) as exc:
             self.dialogs.showerror("ScalitreCor", str(exc))
 
@@ -725,6 +735,9 @@ class App:
         self.recent = [str(folder)] + [x for x in self.recent if x != str(folder)][:11]
         self.combo["values"] = self.recent
         self.busy = True
+        if script.name=="scal.py":self.scal_btn.configure(style="Card.Primary.TButton")
+        if script==WORKFLOW and ("--rozdziel" in args or "--wczytaj" in args):self.sep_btn.configure(style="Card.Primary.TButton")
+        if script==KOREKTA:self.llm_btn.configure(style="Primary.TButton")
         for b in (self.scal_btn, self.sep_btn, self.llm_btn, self.retry_btn, self.tools_btn, self.repair_btn, self.import_btn):
             b.configure(state="disabled")
         self.warning_lines = []
@@ -740,9 +753,9 @@ class App:
         log_path = None
         rc = 1
         started = time.monotonic()
-        stats = {"script":str(script),"folder":str(folder),"verified": False, "files": None, "corrections": None, "warnings": [], "czkawka": None, "repair": None, "series": None}
+        stats = {"script":str(script),"folder":str(folder),"args":list(args),"verified": False, "files": None, "corrections": None, "warnings": [], "czkawka": None, "repair": None, "series": None}
         try:
-            log_path = artifact_path(folder,"log",stamp,"log")
+            log_path = artifact_path(R.org(folder,create=True) if script in (DIAGNOSTYKA,KOREKTA) else folder,"log",stamp,"log")
             with log_path.open("w", encoding="utf-8") as log:
                 def emit(s):
                     for row in s.splitlines():
@@ -795,14 +808,15 @@ class App:
             if rc == 0 and stats["verified"] and script == WORKFLOW and ("--rozdziel" in args or "--wczytaj" in args):
                 removed = cleanup_completed(folder)
                 self.events.put(("line",f"SPRZĄTANIE: usunięto {len(removed)} tymczasowych logów i kopii. Raporty rozdzielenia zachowano w org, diagnostykę w katalogu roboczym.\n"))
-                stats["repair"]="Zakończono: tłumaczenia w katalogu, oryginały i raport rozdzielenia w org. Raport diagnostyczny w katalogu roboczym, jeśli powstał."
+                stats["repair"]="Zakończono: tłumaczenia w katalogu, oryginały i raport rozdzielenia w org. Raport diagnostyczny w org, jeśli powstał."
             elif rc == 0 and script == DIAGNOSTYKA:
                 if log_path is not None:
                     log_path.unlink(missing_ok=True)
-                stats["repair"]="Diagnostyka zakończona: raport_diagnostyczny.json w katalogu roboczym. Teksty bez zmian."
+                stats["repair"]="Diagnostyka zakończona: org/raport_diagnostyczny.json. Teksty bez zmian."
             elif rc in (0, 2) and script == KOREKTA and stats.get("llm_complete"):
                 if log_path is not None:log_path.unlink(missing_ok=True)
-                stats["repair"]=("Korekta LLM zako\u0144czona. Wyniki i raport w katalogu roboczym." if rc == 0 else "Korekta LLM zako\u0144czona cz\u0119\u015bciowo. Pomini\u0119te zadania i przyczyny opisano w automatycznym raporcie.")
+                R.remove_logs(folder)
+                stats["repair"]=("Korekta LLM zako\u0144czona. Poprawione PL w katalogu, kopie w tech, raport w org." if rc == 0 else "Korekta LLM zako\u0144czona cz\u0119\u015bciowo. Pomini\u0119te zadania i przyczyny opisano w automatycznym raporcie.")
                 if stats.get("llm_summary"):
                     stats["repair"]=polish_summary(stats["llm_summary"])
             elif script == WORKFLOW and ("--rozdziel" in args or "--wczytaj" in args):
@@ -863,10 +877,20 @@ class App:
                     for b in (self.scal_btn, self.sep_btn, self.tools_btn, self.repair_btn, self.import_btn):
                         b.configure(state="normal")
                     self.update_llm_button()
+                    try:same_folder=self.selected_folder()==Path(stats["folder"])
+                    except (OSError,ValueError):same_folder=False
+                    if same_folder and rc==0 and not self.warning_lines:
+                        stage=Path(stats["script"])
+                        if rc==0 and stage.name=="scal.py":
+                            self.scal_btn.configure(style="Card.Success.TButton")
+                        if rc==0 and stage==WORKFLOW and ("--rozdziel" in stats["args"] or "--wczytaj" in stats["args"]) and stats["verified"]:
+                            self.sep_btn.configure(style="Card.Success.TButton")
+                        if stage==KOREKTA and stats.get("llm_complete") and not stats.get("llm_summary",{}).get("publication_failed"):
+                            self.llm_btn.configure(style="Success.TButton")
                     if self.pending_llm is not None:
                         folder,model,limit=self.pending_llm
                         self.pending_llm=None
-                        if rc in (0,2) and stats.get("script")==str(DIAGNOSTYKA) and stats.get("folder")==str(folder) and (folder/"raport_diagnostyczny.json").is_file():
+                        if rc in (0,2) and stats.get("script")==str(DIAGNOSTYKA) and stats.get("folder")==str(folder) and R.diagnostic(folder).is_file():
                             if model==self.llm_model.get().strip() and limit==float(self.llm_limit.get()):
                                 self.root.after_idle(lambda f=folder:self.correct_llm(confirmed=True,folder=f))
                             else:self.add("\nKorekta LLM nieuruchomiona: zmieniono model, limit lub dostępność.\n")
